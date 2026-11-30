@@ -53,6 +53,7 @@ class SeedData {
       id: 'f_body',
       label: 'Body',
       title: 'Moderate wear',
+      detailNote: 'Minor scuffs on the frame and back cover.',
       status: FindingStatus.warn,
       source: EvidenceSource.observed,
       confidence: 0.82,
@@ -61,6 +62,7 @@ class SeedData {
       id: 'f_camera',
       label: 'Camera',
       title: 'No visible damage',
+      detailNote: 'Lenses appear clear with no visible scratches.',
       status: FindingStatus.ok,
       source: EvidenceSource.observed,
       confidence: 0.68,
@@ -69,6 +71,8 @@ class SeedData {
       id: 'f_usb',
       label: 'USB port',
       title: 'Photo inconclusive',
+      detailNote:
+          'The photo doesn\'t show the port clearly. A physical test is needed.',
       status: FindingStatus.unknown,
       source: EvidenceSource.uncertain,
       confidence: 0.78,
@@ -77,6 +81,7 @@ class SeedData {
       id: 'f_battery',
       label: 'Battery',
       title: 'Drains quickly',
+      detailNote: 'Reported in questionnaire: battery drains quickly.',
       status: FindingStatus.reported,
       source: EvidenceSource.youReported,
     ),
@@ -84,6 +89,7 @@ class SeedData {
       id: 'f_charging',
       label: 'Charging',
       title: 'Charges slowly',
+      detailNote: 'Reported in questionnaire: charges slowly.',
       status: FindingStatus.reported,
       source: EvidenceSource.youReported,
     ),
@@ -101,7 +107,9 @@ class SeedData {
   static const Verdict demoVerdict = Verdict(
     uncertaintyNote: 'Uncertain: the USB port needs a physical test',
     conditionScore: 52,
-    conditionSummary: 'Fair, scored on display, body and camera.',
+    conditionSummary: 'Condition: Fair. Scored on display, body and camera.',
+    recommendedExplanation:
+        'Repairing the cracked screen and worn battery before selling gives the highest expected net recovery.',
     options: [
       VerdictOption(
         routeType: RouteType.repairThenSell,

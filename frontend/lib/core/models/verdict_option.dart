@@ -78,6 +78,7 @@ class Verdict {
     required this.uncertaintyNote,
     required this.conditionScore,
     required this.conditionSummary,
+    this.recommendedExplanation = '',
     this.selectedRoute,
   });
 
@@ -85,6 +86,7 @@ class Verdict {
   final String uncertaintyNote;
   final int conditionScore;
   final String conditionSummary;
+  final String recommendedExplanation;
   final RouteType? selectedRoute;
 
   VerdictOption get recommendedOption => options.firstWhere(
@@ -97,6 +99,7 @@ class Verdict {
     String? uncertaintyNote,
     int? conditionScore,
     String? conditionSummary,
+    String? recommendedExplanation,
     RouteType? selectedRoute,
   }) {
     return Verdict(
@@ -104,6 +107,8 @@ class Verdict {
       uncertaintyNote: uncertaintyNote ?? this.uncertaintyNote,
       conditionScore: conditionScore ?? this.conditionScore,
       conditionSummary: conditionSummary ?? this.conditionSummary,
+      recommendedExplanation:
+          recommendedExplanation ?? this.recommendedExplanation,
       selectedRoute: selectedRoute ?? this.selectedRoute,
     );
   }

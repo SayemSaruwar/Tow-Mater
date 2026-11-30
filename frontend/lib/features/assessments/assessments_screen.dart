@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/models/assessment.dart';
+import '../../core/models/models.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/utils/money.dart';
@@ -36,13 +36,37 @@ class AssessmentsScreen extends StatelessWidget {
                     final assessment = items[index];
                     final isCompleted =
                         assessment.status == AssessmentStatus.completed;
-                    final statusText = isCompleted
-                        ? (assessment.outcomeText ?? 'Completed')
-                        : 'Step ${assessment.currentStep} of 7';
-                    final actionText = isCompleted &&
-                            assessment.recoveredBdt != null
-                        ? formatTaka(assessment.recoveredBdt!)
-                        : 'Continue';
+                    final verdict = assessment.verdict;
+                    VerdictOption? chosenOption;
+                    if (verdict != null) {
+                      final route = verdict.selectedRoute ??
+                          verdict.recommendedOption.routeType;
+                      chosenOption = verdict.options.firstWhere(
+                        (o) => o.routeType == route,
+                        orElse: () => verdict.recommendedOption,
+                      );
+                    }
+
+                    final String statusText;
+                    final String actionText;
+                    if (isCompleted) {
+                      if (assessment.recoveredBdt != null) {
+                        statusText = assessment.outcomeText ?? 'Completed';
+                        actionText = formatTaka(assessment.recoveredBdt!);
+                      } else if (chosenOption != null) {
+                        statusText = chosenOption.routeType.label;
+                        actionText = formatTakaRange(
+                          chosenOption.minBdt,
+                          chosenOption.maxBdt,
+                        );
+                      } else {
+                        statusText = assessment.outcomeText ?? 'Saved';
+                        actionText = assessment.published ? 'Published' : 'Saved';
+                      }
+                    } else {
+                      statusText = 'Step ${assessment.currentStep} of 7';
+                      actionText = 'Continue';
+                    }
 
                     return RecentAssessmentRow(
                       deviceLabel: assessment.deviceType.label,
@@ -64,7 +88,9 @@ class AssessmentsScreen extends StatelessWidget {
                               }
                               context.go(route);
                             }
-                          : null,
+                          : (!assessment.published && assessment.verdict != null
+                              ? () => context.go('/assess/${assessment.id}/report')
+                              : null),
                     );
                   },
                 ),

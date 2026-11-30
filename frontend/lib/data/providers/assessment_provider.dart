@@ -126,6 +126,28 @@ class AssessmentProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> chooseModel({
+    required String modelName,
+    String? modelNumber,
+  }) async {
+    final current = _active;
+    if (current == null) return;
+    _error = null;
+    try {
+      _active = await _repository.chooseModel(
+        current.id,
+        modelName: modelName,
+        modelNumber: modelNumber,
+      );
+      _assessments = await _repository.list();
+    } on Failure catch (e) {
+      _error = e;
+    } catch (e) {
+      _error = Failure.unknown(e.toString());
+    }
+    notifyListeners();
+  }
+
   Future<void> runAssessment() async {
     final current = _active;
     if (current == null) return;
@@ -172,6 +194,21 @@ class AssessmentProvider extends ChangeNotifier {
     _error = null;
     try {
       _active = await _repository.chooseRoute(current.id, route);
+    } on Failure catch (e) {
+      _error = e;
+    } catch (e) {
+      _error = Failure.unknown(e.toString());
+    }
+    notifyListeners();
+  }
+
+  Future<void> completeReport() async {
+    final current = _active;
+    if (current == null) return;
+    _error = null;
+    try {
+      _active = await _repository.completeReport(current.id);
+      _assessments = await _repository.list();
     } on Failure catch (e) {
       _error = e;
     } catch (e) {

@@ -7,9 +7,12 @@ import '../core/theme/app_palette.dart';
 import '../core/theme/app_tokens.dart';
 import '../core/widgets/flow_header.dart';
 import '../features/assess/assessing/assessing_screen.dart';
+import '../features/assess/diagnosis/diagnosis_screen.dart';
 import '../features/assess/new_assessment/new_assessment_screen.dart';
 import '../features/assess/questionnaire/questionnaire_screen.dart';
+import '../features/assess/report/report_screen.dart';
 import '../features/assess/scan/scan_screen.dart';
+import '../features/assess/verdict/verdict_screen.dart';
 import '../features/assessments/assessments_screen.dart';
 import '../features/dev/components_gallery_screen.dart';
 import '../features/home/home_screen.dart';
@@ -55,7 +58,25 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/assess/:id/diagnosis',
-      builder: (context, state) => _DiagnosisPlaceholderScreen(
+      builder: (context, state) => DiagnosisScreen(
+        assessmentId: state.pathParameters['id']!,
+      ),
+    ),
+    GoRoute(
+      path: '/assess/:id/verdict',
+      builder: (context, state) => VerdictScreen(
+        assessmentId: state.pathParameters['id']!,
+      ),
+    ),
+    GoRoute(
+      path: '/assess/:id/report',
+      builder: (context, state) => ReportScreen(
+        assessmentId: state.pathParameters['id']!,
+      ),
+    ),
+    GoRoute(
+      path: '/assess/:id/published',
+      builder: (context, state) => _PublishedPlaceholderScreen(
         assessmentId: state.pathParameters['id']!,
       ),
     ),
@@ -149,8 +170,8 @@ class _AppShell extends StatelessWidget {
   }
 }
 
-class _DiagnosisPlaceholderScreen extends StatelessWidget {
-  const _DiagnosisPlaceholderScreen({required this.assessmentId});
+class _PublishedPlaceholderScreen extends StatelessWidget {
+  const _PublishedPlaceholderScreen({required this.assessmentId});
 
   final String assessmentId;
 
@@ -163,10 +184,10 @@ class _DiagnosisPlaceholderScreen extends StatelessWidget {
       body: Column(
         children: [
           FlowHeader(
-            title: 'Diagnosis',
-            currentStep: 5,
+            title: 'Offers',
+            currentStep: 7,
             totalSteps: 7,
-            onBack: () => context.go('/assess/$assessmentId/scan'),
+            onBack: () => context.go('/assess/$assessmentId/report'),
             onClose: () => context.go('/home'),
           ),
           Expanded(
@@ -174,7 +195,7 @@ class _DiagnosisPlaceholderScreen extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(Space.screenMargin),
                 child: Text(
-                  'Diagnosis: coming in Phase 5',
+                  'Offers: coming in Phase 6',
                   style: textTheme.titleMedium?.copyWith(color: palette.muted),
                   textAlign: TextAlign.center,
                 ),

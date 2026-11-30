@@ -1,5 +1,6 @@
 import '../../core/failure.dart';
 import '../../core/models/models.dart';
+import '../../core/utils/money.dart';
 import '../seed/seed_data.dart';
 
 abstract class AssessmentRepository {
@@ -14,8 +15,14 @@ abstract class AssessmentRepository {
     String? labelModelName,
     String? labelModelNumber,
   });
+  Future<Assessment> chooseModel(
+    String id, {
+    required String modelName,
+    String? modelNumber,
+  });
   Stream<int> runAssessment(String id);
   Future<Assessment> chooseRoute(String id, RouteType route);
+  Future<Assessment> completeReport(String id);
   Future<Assessment> publish(String id);
   void reset();
 }
@@ -59,7 +66,8 @@ class MockAssessmentRepository implements AssessmentRepository {
     if (pickupArea.trim().isEmpty) {
       throw const Failure.validation('Pickup area is required.');
     }
-    final existingIndex = _items.indexWhere((a) => a.id == SeedData.demoAssessment.id);
+    final existingIndex =
+        _items.indexWhere((a) => a.id == SeedData.demoAssessment.id);
     final created = SeedData.demoAssessment.copyWith(
       deviceType: deviceType,
       pickupArea: pickupArea,
@@ -146,6 +154,36 @@ class MockAssessmentRepository implements AssessmentRepository {
     return updated;
   }
 
+  /// Mock model override: updates the Model finding to [EvidenceSource.youReported]
+  /// and keeps the seeded verdict numbers unchanged for the demo.
+  @override
+  Future<Assessment> chooseModel(
+    String id, {
+    required String modelName,
+    String? modelNumber,
+  }) async {
+    final index = _indexOf(id);
+    final current = _items[index];
+    final updatedFindings = current.findings.map((f) {
+      if (f.id != 'f_model') return f;
+      return f.copyWith(
+        title: modelName,
+        detailNote: 'Your choice, selected by you',
+        status: FindingStatus.reported,
+        source: EvidenceSource.youReported,
+      );
+    }).toList(growable: false);
+
+    final updated = current.copyWith(
+      deviceName: modelName,
+      modelNumber: modelNumber ?? 'N/A',
+      labelMatchChoice: 'user',
+      findings: updatedFindings,
+    );
+    _items[index] = updated;
+    return updated;
+  }
+
   @override
   Stream<int> runAssessment(String id) async* {
     final index = _indexOf(id);
@@ -189,10 +227,33 @@ class MockAssessmentRepository implements AssessmentRepository {
   }
 
   @override
+  Future<Assessment> completeReport(String id) async {
+    final index = _indexOf(id);
+    final current = _items[index];
+    final verdict = current.verdict ?? SeedData.demoVerdict;
+    final selectedRoute =
+        verdict.selectedRoute ?? verdict.recommendedOption.routeType;
+    final chosen = verdict.options.firstWhere(
+      (o) => o.routeType == selectedRoute,
+      orElse: () => verdict.recommendedOption,
+    );
+    final updated = current.copyWith(
+      status: AssessmentStatus.completed,
+      currentStep: 7,
+      outcomeText:
+          '${chosen.routeType.label} · ${formatTakaRange(chosen.minBdt, chosen.maxBdt)}',
+    );
+    _items[index] = updated;
+    return updated;
+  }
+
+  @override
   Future<Assessment> publish(String id) async {
     final index = _indexOf(id);
-    final updated = _items[index].copyWith(
+    final current = _items[index];
+    final updated = current.copyWith(
       published: true,
+      status: AssessmentStatus.completed,
       currentStep: 7,
     );
     _items[index] = updated;
