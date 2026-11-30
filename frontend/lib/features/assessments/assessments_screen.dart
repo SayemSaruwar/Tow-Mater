@@ -54,9 +54,14 @@ class AssessmentsScreen extends StatelessWidget {
                           isCompleted ? palette.hero : palette.rust,
                       onTap: !isCompleted
                           ? () {
-                              final route = assessment.currentStep >= 2
-                                  ? '/assess/${assessment.id}/questions/b'
-                                  : '/assess/${assessment.id}/questions/a';
+                              final String route;
+                              if (assessment.currentStep >= 3) {
+                                route = '/assess/${assessment.id}/scan';
+                              } else if (assessment.currentStep >= 2) {
+                                route = '/assess/${assessment.id}/questions/b';
+                              } else {
+                                route = '/assess/${assessment.id}/questions/a';
+                              }
                               context.go(route);
                             }
                           : null,

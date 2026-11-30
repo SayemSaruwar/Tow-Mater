@@ -93,6 +93,31 @@ class AssessmentProvider extends ChangeNotifier {
     _error = null;
     try {
       _active = await _repository.attachPhotos(current.id, count);
+      _assessments = await _repository.list();
+    } on Failure catch (e) {
+      _error = e;
+    } catch (e) {
+      _error = Failure.unknown(e.toString());
+    }
+    notifyListeners();
+  }
+
+  Future<void> chooseLabelMatch({
+    required bool useLabelMatch,
+    String? labelModelName,
+    String? labelModelNumber,
+  }) async {
+    final current = _active;
+    if (current == null) return;
+    _error = null;
+    try {
+      _active = await _repository.chooseLabelMatch(
+        current.id,
+        useLabelMatch: useLabelMatch,
+        labelModelName: labelModelName,
+        labelModelNumber: labelModelNumber,
+      );
+      _assessments = await _repository.list();
     } on Failure catch (e) {
       _error = e;
     } catch (e) {
@@ -122,6 +147,7 @@ class AssessmentProvider extends ChangeNotifier {
         notifyListeners();
         if (!completer.isCompleted) completer.complete();
       },
+      cancelOnError: true,
       onDone: () async {
         try {
           _active = await _repository.getById(current.id);

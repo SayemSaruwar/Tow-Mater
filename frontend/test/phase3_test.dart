@@ -99,20 +99,25 @@ void main() {
         await tester.tap(find.text('Samsung Galaxy A13'));
         await tester.pumpAndSettle();
 
+        await tester.ensureVisible(find.text('64 GB / 4 GB'));
         await tester.tap(find.text('64 GB / 4 GB'));
         await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('2–4 years'));
         await tester.tap(find.text('2–4 years'));
         await tester.pumpAndSettle();
 
         await tester.scrollUntilVisible(find.text('Original box'), 200);
+        await tester.ensureVisible(find.text('Original box'));
         await tester.tap(find.text('Original box'));
         await tester.pumpAndSettle();
 
         await tester.scrollUntilVisible(find.text('Warranty left'), 200);
+        await tester.ensureVisible(find.text('No'));
         await tester.tap(find.text('No'));
         await tester.pumpAndSettle();
 
         await tester.scrollUntilVisible(find.text('Previous repairs'), 200);
+        await tester.ensureVisible(find.text('Board'));
         await tester.tap(find.text('Board'));
         await tester.pumpAndSettle();
 
@@ -157,7 +162,7 @@ void main() {
         await tester.tap(find.text('Continue'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Scan: coming in Phase 4'), findsOneWidget);
+        expect(find.text('Front · 1 of 5'), findsOneWidget);
       },
     );
 

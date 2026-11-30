@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../core/theme/app_theme.dart';
 import 'di.dart';
+import 'responsive_shell.dart';
 import 'router.dart';
 
 class TowMaterApp extends StatelessWidget {
@@ -19,6 +20,9 @@ class TowMaterApp extends StatelessWidget {
         darkTheme: AppTheme.dark,
         themeMode: ThemeMode.system,
         routerConfig: appRouter,
+        builder: (context, child) => ResponsiveShell(
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
     );
   }

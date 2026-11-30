@@ -46,6 +46,7 @@ class Assessment {
     this.recoveredBdt,
     this.published = false,
     this.hasVisibleDamage = true,
+    this.labelMatchChoice,
     this.version = 1,
   });
 
@@ -64,6 +65,7 @@ class Assessment {
   final int? recoveredBdt;
   final bool published;
   final bool hasVisibleDamage;
+  final String? labelMatchChoice;
   final int version;
 
   Assessment copyWith({
@@ -82,6 +84,7 @@ class Assessment {
     int? recoveredBdt,
     bool? published,
     bool? hasVisibleDamage,
+    String? labelMatchChoice,
     int? version,
   }) {
     return Assessment(
@@ -100,6 +103,7 @@ class Assessment {
       recoveredBdt: recoveredBdt ?? this.recoveredBdt,
       published: published ?? this.published,
       hasVisibleDamage: hasVisibleDamage ?? this.hasVisibleDamage,
+      labelMatchChoice: labelMatchChoice ?? this.labelMatchChoice,
       version: version ?? this.version,
     );
   }

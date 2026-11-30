@@ -8,6 +8,12 @@ abstract class AssessmentRepository {
   Future<Assessment> startNew(DeviceType deviceType, String pickupArea);
   Future<Assessment> saveAnswers(String id, List<QuestionAnswer> answers);
   Future<Assessment> attachPhotos(String id, int count);
+  Future<Assessment> chooseLabelMatch(
+    String id, {
+    required bool useLabelMatch,
+    String? labelModelName,
+    String? labelModelNumber,
+  });
   Stream<int> runAssessment(String id);
   Future<Assessment> chooseRoute(String id, RouteType route);
   Future<Assessment> publish(String id);
@@ -17,11 +23,16 @@ abstract class AssessmentRepository {
 class MockAssessmentRepository implements AssessmentRepository {
   MockAssessmentRepository({
     this.stepDelay = const Duration(milliseconds: 700),
+    this.failNextAssessment = false,
   }) {
     reset();
   }
 
   final Duration stepDelay;
+
+  /// Internal debug flag that makes [runAssessment] fail once so the error
+  /// state and Retry flow can be tested. Off by default.
+  bool failNextAssessment;
   late List<Assessment> _items;
 
   @override
@@ -114,12 +125,40 @@ class MockAssessmentRepository implements AssessmentRepository {
   }
 
   @override
+  Future<Assessment> chooseLabelMatch(
+    String id, {
+    required bool useLabelMatch,
+    String? labelModelName,
+    String? labelModelNumber,
+  }) async {
+    final index = _indexOf(id);
+    final current = _items[index];
+    final updated = current.copyWith(
+      labelMatchChoice: useLabelMatch ? 'label' : 'user',
+      deviceName: useLabelMatch && labelModelName != null
+          ? labelModelName
+          : current.deviceName,
+      modelNumber: useLabelMatch && labelModelNumber != null
+          ? labelModelNumber
+          : current.modelNumber,
+    );
+    _items[index] = updated;
+    return updated;
+  }
+
+  @override
   Stream<int> runAssessment(String id) async* {
     final index = _indexOf(id);
     _items[index] = _items[index].copyWith(
       status: AssessmentStatus.processing,
       currentStep: 4,
     );
+
+    if (failNextAssessment) {
+      failNextAssessment = false;
+      await Future<void>.delayed(stepDelay);
+      throw const Failure.unknown('Something went wrong');
+    }
 
     for (var i = 0; i < SeedData.processingSteps.length; i++) {
       await Future<void>.delayed(stepDelay);

@@ -244,8 +244,11 @@ class _QuestionnaireScreenState extends State<QuestionnaireScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: Space.sm,
+                    runSpacing: Space.xs,
                     children: [
                       Text(
                         _isPartA ? 'Part 1 of 2' : 'Part 2 of 2',
@@ -253,8 +256,8 @@ class _QuestionnaireScreenState extends State<QuestionnaireScreen> {
                           color: palette.muted,
                         ),
                       ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
                             'Demo shortcut · ',

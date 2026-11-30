@@ -6,8 +6,10 @@ import '../core/models/question.dart';
 import '../core/theme/app_palette.dart';
 import '../core/theme/app_tokens.dart';
 import '../core/widgets/flow_header.dart';
+import '../features/assess/assessing/assessing_screen.dart';
 import '../features/assess/new_assessment/new_assessment_screen.dart';
 import '../features/assess/questionnaire/questionnaire_screen.dart';
+import '../features/assess/scan/scan_screen.dart';
 import '../features/assessments/assessments_screen.dart';
 import '../features/dev/components_gallery_screen.dart';
 import '../features/home/home_screen.dart';
@@ -23,40 +25,43 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/assess/new',
-      builder: (context, state) => const _MobileFrame(
-        child: NewAssessmentScreen(),
-      ),
+      builder: (context, state) => const NewAssessmentScreen(),
     ),
     GoRoute(
       path: '/assess/:id/questions/a',
-      builder: (context, state) => _MobileFrame(
-        child: QuestionnaireScreen(
-          assessmentId: state.pathParameters['id']!,
-          section: QuestionSection.a,
-        ),
+      builder: (context, state) => QuestionnaireScreen(
+        assessmentId: state.pathParameters['id']!,
+        section: QuestionSection.a,
       ),
     ),
     GoRoute(
       path: '/assess/:id/questions/b',
-      builder: (context, state) => _MobileFrame(
-        child: QuestionnaireScreen(
-          assessmentId: state.pathParameters['id']!,
-          section: QuestionSection.b,
-        ),
+      builder: (context, state) => QuestionnaireScreen(
+        assessmentId: state.pathParameters['id']!,
+        section: QuestionSection.b,
       ),
     ),
     GoRoute(
       path: '/assess/:id/scan',
-      builder: (context, state) => _MobileFrame(
-        child: _ScanPlaceholderScreen(
-          assessmentId: state.pathParameters['id']!,
-        ),
+      builder: (context, state) => ScanScreen(
+        assessmentId: state.pathParameters['id']!,
+      ),
+    ),
+    GoRoute(
+      path: '/assess/:id/assessing',
+      builder: (context, state) => AssessingScreen(
+        assessmentId: state.pathParameters['id']!,
+      ),
+    ),
+    GoRoute(
+      path: '/assess/:id/diagnosis',
+      builder: (context, state) => _DiagnosisPlaceholderScreen(
+        assessmentId: state.pathParameters['id']!,
       ),
     ),
     StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) => _MobileFrame(
-        child: _AppShell(navigationShell: navigationShell),
-      ),
+      builder: (context, state, navigationShell) =>
+          _AppShell(navigationShell: navigationShell),
       branches: [
         StatefulShellBranch(
           routes: [
@@ -94,25 +99,6 @@ final GoRouter appRouter = GoRouter(
     ),
   ],
 );
-
-class _MobileFrame extends StatelessWidget {
-  const _MobileFrame({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: context.palette.bg,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 430),
-          child: child,
-        ),
-      ),
-    );
-  }
-}
 
 class _AppShell extends StatelessWidget {
   const _AppShell({required this.navigationShell});
@@ -163,8 +149,8 @@ class _AppShell extends StatelessWidget {
   }
 }
 
-class _ScanPlaceholderScreen extends StatelessWidget {
-  const _ScanPlaceholderScreen({required this.assessmentId});
+class _DiagnosisPlaceholderScreen extends StatelessWidget {
+  const _DiagnosisPlaceholderScreen({required this.assessmentId});
 
   final String assessmentId;
 
@@ -177,10 +163,10 @@ class _ScanPlaceholderScreen extends StatelessWidget {
       body: Column(
         children: [
           FlowHeader(
-            title: 'Scan',
-            currentStep: 3,
+            title: 'Diagnosis',
+            currentStep: 5,
             totalSteps: 7,
-            onBack: () => context.go('/assess/$assessmentId/questions/b'),
+            onBack: () => context.go('/assess/$assessmentId/scan'),
             onClose: () => context.go('/home'),
           ),
           Expanded(
@@ -188,7 +174,7 @@ class _ScanPlaceholderScreen extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(Space.screenMargin),
                 child: Text(
-                  'Scan: coming in Phase 4',
+                  'Diagnosis: coming in Phase 5',
                   style: textTheme.titleMedium?.copyWith(color: palette.muted),
                   textAlign: TextAlign.center,
                 ),
