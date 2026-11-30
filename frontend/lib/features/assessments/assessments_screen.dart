@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/models/assessment.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../core/utils/money.dart';
+import '../../core/widgets/widgets.dart';
+import '../../data/providers/assessment_provider.dart';
 
 class AssessmentsScreen extends StatelessWidget {
   const AssessmentsScreen({super.key});
@@ -9,6 +16,8 @@ class AssessmentsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final palette = context.palette;
+    final provider = context.watch<AssessmentProvider>();
+    final items = provider.assessments;
 
     return Scaffold(
       body: SafeArea(
@@ -17,11 +26,43 @@ class AssessmentsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Assessments', style: textTheme.headlineLarge),
-              const SizedBox(height: Space.sm),
-              Text(
-                'Your recoveries (placeholder)',
-                style: textTheme.bodyLarge?.copyWith(color: palette.muted),
+              Text('Your recoveries', style: textTheme.headlineLarge),
+              const SizedBox(height: Space.lg),
+              Expanded(
+                child: ListView.separated(
+                  itemCount: items.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: Space.md),
+                  itemBuilder: (context, index) {
+                    final assessment = items[index];
+                    final isCompleted =
+                        assessment.status == AssessmentStatus.completed;
+                    final statusText = isCompleted
+                        ? (assessment.outcomeText ?? 'Completed')
+                        : 'Step ${assessment.currentStep} of 7';
+                    final actionText = isCompleted &&
+                            assessment.recoveredBdt != null
+                        ? formatTaka(assessment.recoveredBdt!)
+                        : 'Continue';
+
+                    return RecentAssessmentRow(
+                      deviceLabel: assessment.deviceType.label,
+                      title: assessment.deviceName,
+                      statusText: statusText,
+                      amountOrAction: actionText,
+                      isActionHighlighted: !isCompleted,
+                      headerColor:
+                          isCompleted ? palette.hero : palette.rust,
+                      onTap: !isCompleted
+                          ? () {
+                              final route = assessment.currentStep >= 2
+                                  ? '/assess/${assessment.id}/questions/b'
+                                  : '/assess/${assessment.id}/questions/a';
+                              context.go(route);
+                            }
+                          : null,
+                    );
+                  },
+                ),
               ),
             ],
           ),

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../core/widgets/widgets.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -22,6 +25,11 @@ class HomeScreen extends StatelessWidget {
               Text(
                 'Home (placeholder)',
                 style: textTheme.bodyLarge?.copyWith(color: palette.muted),
+              ),
+              const SizedBox(height: Space.xl),
+              AppButton.primary(
+                label: 'Start assessment',
+                onPressed: () => context.go('/assess/new'),
               ),
             ],
           ),

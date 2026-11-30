@@ -1,0 +1,170 @@
+import '../../core/failure.dart';
+import '../../core/models/models.dart';
+import '../seed/seed_data.dart';
+
+abstract class AssessmentRepository {
+  Future<List<Assessment>> list();
+  Future<Assessment?> getById(String id);
+  Future<Assessment> startNew(DeviceType deviceType, String pickupArea);
+  Future<Assessment> saveAnswers(String id, List<QuestionAnswer> answers);
+  Future<Assessment> attachPhotos(String id, int count);
+  Stream<int> runAssessment(String id);
+  Future<Assessment> chooseRoute(String id, RouteType route);
+  Future<Assessment> publish(String id);
+  void reset();
+}
+
+class MockAssessmentRepository implements AssessmentRepository {
+  MockAssessmentRepository({
+    this.stepDelay = const Duration(milliseconds: 700),
+  }) {
+    reset();
+  }
+
+  final Duration stepDelay;
+  late List<Assessment> _items;
+
+  @override
+  void reset() {
+    _items = [
+      SeedData.demoAssessment,
+      ...SeedData.pastAssessments,
+    ];
+  }
+
+  @override
+  Future<List<Assessment>> list() async => List.unmodifiable(_items);
+
+  @override
+  Future<Assessment?> getById(String id) async {
+    for (final item in _items) {
+      if (item.id == id) return item;
+    }
+    return null;
+  }
+
+  @override
+  Future<Assessment> startNew(DeviceType deviceType, String pickupArea) async {
+    if (pickupArea.trim().isEmpty) {
+      throw const Failure.validation('Pickup area is required.');
+    }
+    final existingIndex = _items.indexWhere((a) => a.id == SeedData.demoAssessment.id);
+    final created = SeedData.demoAssessment.copyWith(
+      deviceType: deviceType,
+      pickupArea: pickupArea,
+      photoCount: 0,
+      answers: const [],
+      status: AssessmentStatus.draft,
+      currentStep: 1,
+      published: false,
+      hasVisibleDamage: true,
+    );
+    if (existingIndex >= 0) {
+      _items[existingIndex] = created;
+    } else {
+      _items.insert(0, created);
+    }
+    return created;
+  }
+
+  @override
+  Future<Assessment> saveAnswers(
+    String id,
+    List<QuestionAnswer> answers,
+  ) async {
+    final index = _indexOf(id);
+    final updated = _items[index].copyWith(
+      answers: List.unmodifiable(answers),
+      currentStep: 2,
+      hasVisibleDamage: deriveHasVisibleDamage(answers),
+    );
+    _items[index] = updated;
+    return updated;
+  }
+
+  /// Derives whether the device has visible damage from screen, body, and liquid
+  /// answers so the Scan flow can skip the Damage photo step when unnecessary.
+  static bool deriveHasVisibleDamage(List<QuestionAnswer> answers) {
+    final byId = {for (final a in answers) a.questionId: a.value};
+
+    final cracks = byId['b_cracks'];
+    if (cracks is String && cracks != 'None') return true;
+
+    final body = byId['b_body'];
+    if (body is List && body.any((item) => item != 'Clean')) return true;
+
+    final liquid = byId['b_liquid'];
+    if (liquid is String && liquid != 'Never') return true;
+
+    return false;
+  }
+
+  @override
+  Future<Assessment> attachPhotos(String id, int count) async {
+    if (count < 0) {
+      throw const Failure.validation('Photo count cannot be negative.');
+    }
+    final index = _indexOf(id);
+    final updated = _items[index].copyWith(
+      photoCount: count,
+      currentStep: 3,
+    );
+    _items[index] = updated;
+    return updated;
+  }
+
+  @override
+  Stream<int> runAssessment(String id) async* {
+    final index = _indexOf(id);
+    _items[index] = _items[index].copyWith(
+      status: AssessmentStatus.processing,
+      currentStep: 4,
+    );
+
+    for (var i = 0; i < SeedData.processingSteps.length; i++) {
+      await Future<void>.delayed(stepDelay);
+      yield i + 1;
+    }
+
+    _items[index] = _items[index].copyWith(
+      findings: SeedData.demoFindings,
+      verdict: SeedData.demoVerdict,
+      status: AssessmentStatus.reviewRequired,
+      currentStep: 5,
+    );
+  }
+
+  @override
+  Future<Assessment> chooseRoute(String id, RouteType route) async {
+    final index = _indexOf(id);
+    final current = _items[index];
+    final verdict = (current.verdict ?? SeedData.demoVerdict).copyWith(
+      selectedRoute: route,
+    );
+    final updated = current.copyWith(
+      verdict: verdict,
+      currentStep: 6,
+    );
+    _items[index] = updated;
+    return updated;
+  }
+
+  @override
+  Future<Assessment> publish(String id) async {
+    final index = _indexOf(id);
+    final updated = _items[index].copyWith(
+      published: true,
+      currentStep: 7,
+    );
+    _items[index] = updated;
+    return updated;
+  }
+
+  int _indexOf(String id) {
+    final index = _items.indexWhere((a) => a.id == id);
+    if (index < 0) {
+      throw Failure.notFound('Assessment $id not found.');
+    }
+    return index;
+  }
+}

@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
+import '../core/models/question.dart';
 import '../core/theme/app_palette.dart';
+import '../core/theme/app_tokens.dart';
+import '../core/widgets/flow_header.dart';
+import '../features/assess/new_assessment/new_assessment_screen.dart';
+import '../features/assess/questionnaire/questionnaire_screen.dart';
 import '../features/assessments/assessments_screen.dart';
 import '../features/dev/components_gallery_screen.dart';
 import '../features/home/home_screen.dart';
@@ -15,6 +20,38 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/dev/components',
       builder: (context, state) => const ComponentsGalleryScreen(),
+    ),
+    GoRoute(
+      path: '/assess/new',
+      builder: (context, state) => const _MobileFrame(
+        child: NewAssessmentScreen(),
+      ),
+    ),
+    GoRoute(
+      path: '/assess/:id/questions/a',
+      builder: (context, state) => _MobileFrame(
+        child: QuestionnaireScreen(
+          assessmentId: state.pathParameters['id']!,
+          section: QuestionSection.a,
+        ),
+      ),
+    ),
+    GoRoute(
+      path: '/assess/:id/questions/b',
+      builder: (context, state) => _MobileFrame(
+        child: QuestionnaireScreen(
+          assessmentId: state.pathParameters['id']!,
+          section: QuestionSection.b,
+        ),
+      ),
+    ),
+    GoRoute(
+      path: '/assess/:id/scan',
+      builder: (context, state) => _MobileFrame(
+        child: _ScanPlaceholderScreen(
+          assessmentId: state.pathParameters['id']!,
+        ),
+      ),
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) => _MobileFrame(
@@ -121,6 +158,44 @@ class _AppShell extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ScanPlaceholderScreen extends StatelessWidget {
+  const _ScanPlaceholderScreen({required this.assessmentId});
+
+  final String assessmentId;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Scaffold(
+      body: Column(
+        children: [
+          FlowHeader(
+            title: 'Scan',
+            currentStep: 3,
+            totalSteps: 7,
+            onBack: () => context.go('/assess/$assessmentId/questions/b'),
+            onClose: () => context.go('/home'),
+          ),
+          Expanded(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(Space.screenMargin),
+                child: Text(
+                  'Scan: coming in Phase 4',
+                  style: textTheme.titleMedium?.copyWith(color: palette.muted),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
