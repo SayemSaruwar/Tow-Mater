@@ -14,6 +14,8 @@ class OfferRow extends StatelessWidget {
     this.rank,
     this.highlighted = false,
     this.onTap,
+    this.onHandlerTap,
+    this.onInfoTap,
   });
 
   final String handlerName;
@@ -23,6 +25,8 @@ class OfferRow extends StatelessWidget {
   final int? rank;
   final bool highlighted;
   final VoidCallback? onTap;
+  final VoidCallback? onHandlerTap;
+  final VoidCallback? onInfoTap;
 
   @override
   Widget build(BuildContext context) {
@@ -67,12 +71,26 @@ class OfferRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      handlerName,
-                      style: textTheme.titleSmall,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    if (onHandlerTap != null)
+                      GestureDetector(
+                        onTap: onHandlerTap,
+                        child: Text(
+                          handlerName,
+                          style: textTheme.titleSmall?.copyWith(
+                            decoration: TextDecoration.underline,
+                            decorationColor: palette.muted,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      )
+                    else
+                      Text(
+                        handlerName,
+                        style: textTheme.titleSmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     const SizedBox(height: Space.xs),
                     Text(
                       subtitle,
@@ -98,7 +116,19 @@ class OfferRow extends StatelessWidget {
                   ],
                 ],
               ),
-              if (onTap != null && rank == null) ...[
+              if (onInfoTap != null) ...[
+                const SizedBox(width: Space.xs),
+                IconButton(
+                  onPressed: onInfoTap,
+                  icon: Icon(
+                    Symbols.info,
+                    size: Sizes.icon,
+                    color: palette.muted,
+                  ),
+                  tooltip: 'Offer details',
+                  visualDensity: VisualDensity.compact,
+                ),
+              ] else if (onTap != null && rank == null) ...[
                 const SizedBox(width: Space.xs),
                 Icon(
                   Symbols.chevron_right,

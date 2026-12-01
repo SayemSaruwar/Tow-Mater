@@ -18,6 +18,11 @@ class OrderProvider extends ChangeNotifier {
   bool get isEmpty => !_isLoading && _order == null;
   Failure? get error => _error;
 
+  bool isAcknowledged(String orderId) => _repository.isAcknowledged(orderId);
+
+  Order? confirmedOrderFor(String assessmentId) =>
+      _repository.confirmedOrderFor(assessmentId);
+
   Future<void> load() async {
     _isLoading = true;
     _error = null;
@@ -58,6 +63,18 @@ class OrderProvider extends ChangeNotifier {
     _error = null;
     try {
       _order = await _repository.advance();
+    } on Failure catch (e) {
+      _error = e;
+    } catch (e) {
+      _error = Failure.unknown(e.toString());
+    }
+    notifyListeners();
+  }
+
+  Future<void> acknowledge(String id) async {
+    _error = null;
+    try {
+      _order = await _repository.acknowledge(id);
     } on Failure catch (e) {
       _error = e;
     } catch (e) {

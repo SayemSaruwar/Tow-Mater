@@ -128,7 +128,7 @@ class _ReportScreenState extends State<ReportScreen> {
       return;
     }
 
-    context.go('/assess/${widget.assessmentId}/published');
+    context.go('/assess/${widget.assessmentId}/offers');
   }
 
   Future<void> _handleClose() async {

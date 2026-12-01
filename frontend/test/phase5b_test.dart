@@ -38,9 +38,9 @@ void main() {
           ),
         ),
         GoRoute(
-          path: '/assess/:id/published',
+          path: '/assess/:id/offers',
           builder: (_, _) => const Scaffold(
-            body: Center(child: Text('Offers: coming in Phase 6')),
+            body: Center(child: Text('Offers screen')),
           ),
         ),
       ],
@@ -134,7 +134,7 @@ void main() {
         await tester.tap(find.text('Publish assessment').last);
         await tester.pumpAndSettle();
 
-        expect(find.text('Offers: coming in Phase 6'), findsOneWidget);
+        expect(find.text('Offers screen'), findsOneWidget);
         final updated = await repo.getById(SeedData.demoAssessment.id);
         expect(updated?.published, isTrue);
       },

@@ -12,6 +12,8 @@ class BottomActionBar extends StatelessWidget {
     this.isPrimaryLoading = false,
     this.secondaryLabel,
     this.onSecondary,
+    this.primaryFlex = 2,
+    this.secondaryFlex = 1,
   });
 
   final String primaryLabel;
@@ -19,6 +21,8 @@ class BottomActionBar extends StatelessWidget {
   final bool isPrimaryLoading;
   final String? secondaryLabel;
   final VoidCallback? onSecondary;
+  final int primaryFlex;
+  final int secondaryFlex;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +44,7 @@ class BottomActionBar extends StatelessWidget {
             children: [
               if (secondaryLabel != null) ...[
                 Expanded(
-                  flex: 1,
+                  flex: secondaryFlex,
                   child: AppButton.secondary(
                     label: secondaryLabel!,
                     onPressed: onSecondary,
@@ -49,7 +53,7 @@ class BottomActionBar extends StatelessWidget {
                 const SizedBox(width: Space.md),
               ],
               Expanded(
-                flex: 2,
+                flex: primaryFlex,
                 child: AppButton.primary(
                   label: primaryLabel,
                   onPressed: onPrimary,

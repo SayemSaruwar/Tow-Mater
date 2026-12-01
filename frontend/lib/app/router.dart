@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:provider/provider.dart';
 
 import '../core/models/question.dart';
 import '../core/theme/app_palette.dart';
-import '../core/theme/app_tokens.dart';
-import '../core/widgets/flow_header.dart';
+import '../data/providers/assessment_provider.dart';
+import '../data/providers/order_provider.dart';
 import '../features/assess/assessing/assessing_screen.dart';
 import '../features/assess/diagnosis/diagnosis_screen.dart';
 import '../features/assess/new_assessment/new_assessment_screen.dart';
@@ -15,12 +16,77 @@ import '../features/assess/scan/scan_screen.dart';
 import '../features/assess/verdict/verdict_screen.dart';
 import '../features/assessments/assessments_screen.dart';
 import '../features/dev/components_gallery_screen.dart';
+import '../features/exchange/offers/offers_screen.dart';
+import '../features/exchange/order/confirm_order_screen.dart';
+import '../features/exchange/order/order_tracking_screen.dart';
+import '../features/exchange/order/receipt_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/marketplace/marketplace_screen.dart';
 import '../features/profile/profile_screen.dart';
 
+const Set<String> _guardedAssessFlowSteps = {
+  'scan',
+  'assessing',
+  'diagnosis',
+  'verdict',
+  'report',
+  'offers',
+  'order',
+};
+
+/// Redirect guard for browser Back / deep links into completed or ordered flows.
+/// Never redirects away from `/home` or `/orders/:id` (unless acknowledged),
+/// preventing redirect loops and preserving refresh on valid in-progress routes.
+String? resolveAppRedirect(
+  String path, {
+  required OrderProvider orderProvider,
+  required AssessmentProvider assessmentProvider,
+}) {
+  final segments = Uri.parse(path).pathSegments;
+  if (segments.isEmpty) return null;
+
+  if (segments[0] == 'orders' && segments.length >= 2) {
+    final orderId = segments[1];
+    if (orderProvider.isAcknowledged(orderId)) {
+      return '/home';
+    }
+    return null;
+  }
+
+  if (segments[0] == 'assess' && segments.length >= 3) {
+    final assessmentId = segments[1];
+    final step = segments[2];
+    final assessment = assessmentProvider.byId(assessmentId);
+
+    if (step == 'offers' ||
+        (step == 'order' && segments.length >= 4 && segments[3] == 'confirm')) {
+      final existingOrder = orderProvider.confirmedOrderFor(assessmentId);
+      if (existingOrder != null) {
+        if (orderProvider.isAcknowledged(existingOrder.id) ||
+            (assessment?.isClosedOrRecovered ?? false)) {
+          return '/home';
+        }
+        return '/orders/${existingOrder.id}';
+      }
+    }
+
+    if (_guardedAssessFlowSteps.contains(step) &&
+        assessment != null &&
+        assessment.isClosedOrRecovered) {
+      return '/home';
+    }
+  }
+
+  return null;
+}
+
 final GoRouter appRouter = GoRouter(
   initialLocation: '/home',
+  redirect: (context, state) => resolveAppRedirect(
+    state.uri.path,
+    orderProvider: context.read<OrderProvider>(),
+    assessmentProvider: context.read<AssessmentProvider>(),
+  ),
   routes: [
     GoRoute(
       path: '/dev/components',
@@ -75,9 +141,27 @@ final GoRouter appRouter = GoRouter(
       ),
     ),
     GoRoute(
-      path: '/assess/:id/published',
-      builder: (context, state) => _PublishedPlaceholderScreen(
+      path: '/assess/:id/offers',
+      builder: (context, state) => OffersScreen(
         assessmentId: state.pathParameters['id']!,
+      ),
+    ),
+    GoRoute(
+      path: '/assess/:id/order/confirm',
+      builder: (context, state) => ConfirmOrderScreen(
+        assessmentId: state.pathParameters['id']!,
+      ),
+    ),
+    GoRoute(
+      path: '/orders/:id',
+      builder: (context, state) => OrderTrackingScreen(
+        orderId: state.pathParameters['id']!,
+      ),
+    ),
+    GoRoute(
+      path: '/orders/:id/receipt',
+      builder: (context, state) => ReceiptScreen(
+        orderId: state.pathParameters['id']!,
       ),
     ),
     StatefulShellRoute.indexedStack(
@@ -165,44 +249,6 @@ class _AppShell extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _PublishedPlaceholderScreen extends StatelessWidget {
-  const _PublishedPlaceholderScreen({required this.assessmentId});
-
-  final String assessmentId;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Scaffold(
-      body: Column(
-        children: [
-          FlowHeader(
-            title: 'Offers',
-            currentStep: 7,
-            totalSteps: 7,
-            onBack: () => context.go('/assess/$assessmentId/report'),
-            onClose: () => context.go('/home'),
-          ),
-          Expanded(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(Space.screenMargin),
-                child: Text(
-                  'Offers: coming in Phase 6',
-                  style: textTheme.titleMedium?.copyWith(color: palette.muted),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

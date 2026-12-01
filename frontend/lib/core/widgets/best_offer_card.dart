@@ -18,6 +18,7 @@ class BestOfferCard extends StatelessWidget {
     this.secondaryLabel = 'Details',
     this.onPrimary,
     this.onSecondary,
+    this.onHandlerTap,
   });
 
   final String badgeLabel;
@@ -30,6 +31,7 @@ class BestOfferCard extends StatelessWidget {
   final String secondaryLabel;
   final VoidCallback? onPrimary;
   final VoidCallback? onSecondary;
+  final VoidCallback? onHandlerTap;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +48,10 @@ class BestOfferCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: Space.sm,
+            runSpacing: Space.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(
@@ -62,17 +67,27 @@ class BestOfferCard extends StatelessWidget {
                   style: textTheme.labelSmall?.copyWith(color: Colors.white),
                 ),
               ),
-              if (showSimulatedBadge) ...[
-                const SizedBox(width: Space.sm),
-                const SimulatedDataBadge(),
-              ],
+              if (showSimulatedBadge) const SimulatedDataBadge(),
             ],
           ),
           const SizedBox(height: Space.md),
-          Text(
-            handlerName,
-            style: textTheme.titleLarge?.copyWith(color: Colors.white),
-          ),
+          if (onHandlerTap != null)
+            GestureDetector(
+              onTap: onHandlerTap,
+              child: Text(
+                handlerName,
+                style: textTheme.titleLarge?.copyWith(
+                  color: Colors.white,
+                  decoration: TextDecoration.underline,
+                  decorationColor: Colors.white.withValues(alpha: 0.6),
+                ),
+              ),
+            )
+          else
+            Text(
+              handlerName,
+              style: textTheme.titleLarge?.copyWith(color: Colors.white),
+            ),
           const SizedBox(height: Space.xs),
           Text(
             amountText,

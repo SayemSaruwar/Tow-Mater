@@ -45,6 +45,7 @@ class Assessment {
     this.outcomeText,
     this.recoveredBdt,
     this.published = false,
+    this.closedWithoutHandover = false,
     this.hasVisibleDamage = true,
     this.labelMatchChoice,
     this.version = 1,
@@ -64,9 +65,12 @@ class Assessment {
   final String? outcomeText;
   final int? recoveredBdt;
   final bool published;
+  final bool closedWithoutHandover;
   final bool hasVisibleDamage;
   final String? labelMatchChoice;
   final int version;
+
+  bool get isClosedOrRecovered => closedWithoutHandover || recoveredBdt != null;
 
   Assessment copyWith({
     String? id,
@@ -83,6 +87,7 @@ class Assessment {
     String? outcomeText,
     int? recoveredBdt,
     bool? published,
+    bool? closedWithoutHandover,
     bool? hasVisibleDamage,
     String? labelMatchChoice,
     int? version,
@@ -102,6 +107,8 @@ class Assessment {
       outcomeText: outcomeText ?? this.outcomeText,
       recoveredBdt: recoveredBdt ?? this.recoveredBdt,
       published: published ?? this.published,
+      closedWithoutHandover:
+          closedWithoutHandover ?? this.closedWithoutHandover,
       hasVisibleDamage: hasVisibleDamage ?? this.hasVisibleDamage,
       labelMatchChoice: labelMatchChoice ?? this.labelMatchChoice,
       version: version ?? this.version,

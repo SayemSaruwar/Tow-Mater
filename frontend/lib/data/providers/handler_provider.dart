@@ -20,6 +20,13 @@ class HandlerProvider extends ChangeNotifier {
   bool get isEmpty => !_isLoading && _handlers.isEmpty;
   Failure? get error => _error;
 
+  Handler? byId(String id) {
+    for (final handler in _handlers) {
+      if (handler.id == id) return handler;
+    }
+    return null;
+  }
+
   Future<void> load([HandlerType? type]) async {
     _filter = type;
     _isLoading = true;

@@ -24,6 +24,8 @@ abstract class AssessmentRepository {
   Future<Assessment> chooseRoute(String id, RouteType route);
   Future<Assessment> completeReport(String id);
   Future<Assessment> publish(String id);
+  Future<Assessment> closeWithoutHandover(String id);
+  Future<Assessment> markRecovered(String id, {required Offer offer});
   void reset();
 }
 
@@ -76,6 +78,7 @@ class MockAssessmentRepository implements AssessmentRepository {
       status: AssessmentStatus.draft,
       currentStep: 1,
       published: false,
+      closedWithoutHandover: false,
       hasVisibleDamage: true,
     );
     if (existingIndex >= 0) {
@@ -255,6 +258,49 @@ class MockAssessmentRepository implements AssessmentRepository {
       published: true,
       status: AssessmentStatus.completed,
       currentStep: 7,
+    );
+    _items[index] = updated;
+    return updated;
+  }
+
+  @override
+  Future<Assessment> closeWithoutHandover(String id) async {
+    final index = _indexOf(id);
+    final current = _items[index];
+    final verdict = current.verdict ?? SeedData.demoVerdict;
+    final selectedRoute =
+        verdict.selectedRoute ?? verdict.recommendedOption.routeType;
+    final chosen = verdict.options.firstWhere(
+      (o) => o.routeType == selectedRoute,
+      orElse: () => verdict.recommendedOption,
+    );
+    final updated = current.copyWith(
+      published: false,
+      closedWithoutHandover: true,
+      status: AssessmentStatus.completed,
+      currentStep: 7,
+      outcomeText: current.outcomeText ??
+          '${chosen.routeType.label} · ${formatTakaRange(chosen.minBdt, chosen.maxBdt)}',
+    );
+    _items[index] = updated;
+    return updated;
+  }
+
+  @override
+  Future<Assessment> markRecovered(String id, {required Offer offer}) async {
+    final index = _indexOf(id);
+    final current = _items[index];
+    final prefix = switch (offer.kind) {
+      OfferKind.repairQuote => 'Repaired and sold',
+      OfferKind.buyAsIs => 'Sold as-is',
+      OfferKind.scrap => 'Scrapped',
+    };
+    final updated = current.copyWith(
+      published: true,
+      status: AssessmentStatus.completed,
+      currentStep: 7,
+      recoveredBdt: offer.netToUserBdt,
+      outcomeText: '$prefix ${formatTaka(offer.netToUserBdt)}',
     );
     _items[index] = updated;
     return updated;

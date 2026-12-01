@@ -24,6 +24,14 @@ class AssessmentProvider extends ChangeNotifier {
   bool get isEmpty => !_isLoading && _assessments.isEmpty;
   Failure? get error => _error;
 
+  Assessment? byId(String id) {
+    if (_active?.id == id) return _active;
+    for (final item in _assessments) {
+      if (item.id == id) return item;
+    }
+    return null;
+  }
+
   Future<void> load() async {
     _isLoading = true;
     _error = null;
@@ -223,6 +231,38 @@ class AssessmentProvider extends ChangeNotifier {
     _error = null;
     try {
       _active = await _repository.publish(current.id);
+      _assessments = await _repository.list();
+    } on Failure catch (e) {
+      _error = e;
+    } catch (e) {
+      _error = Failure.unknown(e.toString());
+    }
+    notifyListeners();
+  }
+
+  Future<void> closeWithoutHandover(String id) async {
+    _error = null;
+    try {
+      final updated = await _repository.closeWithoutHandover(id);
+      if (_active?.id == id) {
+        _active = updated;
+      }
+      _assessments = await _repository.list();
+    } on Failure catch (e) {
+      _error = e;
+    } catch (e) {
+      _error = Failure.unknown(e.toString());
+    }
+    notifyListeners();
+  }
+
+  Future<void> markRecovered(String id, Offer offer) async {
+    _error = null;
+    try {
+      final updated = await _repository.markRecovered(id, offer: offer);
+      if (_active?.id == id) {
+        _active = updated;
+      }
       _assessments = await _repository.list();
     } on Failure catch (e) {
       _error = e;

@@ -14,16 +14,33 @@ class OfferProvider extends ChangeNotifier {
   Offer? _accepted;
   bool _isLoading = false;
   Failure? _error;
+  String? _watchingAssessmentId;
   StreamSubscription<List<Offer>>? _sub;
 
   List<Offer> get offers => _offers;
+
+  /// Offers sorted by net value to user descending.
+  List<Offer> get sortedOffers {
+    final copy = List<Offer>.from(_offers);
+    copy.sort((a, b) => b.netToUserBdt.compareTo(a.netToUserBdt));
+    return List.unmodifiable(copy);
+  }
+
   Offer? get accepted => _accepted;
   bool get isLoading => _isLoading;
   bool get isEmpty => !_isLoading && _offers.isEmpty;
   Failure? get error => _error;
 
-  void watchOffers(String assessmentId) {
+  void watchOffers(String assessmentId, {bool force = false}) {
+    if (!force &&
+        _watchingAssessmentId == assessmentId &&
+        _error == null &&
+        (_offers.isNotEmpty || _isLoading)) {
+      return;
+    }
+
     _sub?.cancel();
+    _watchingAssessmentId = assessmentId;
     _offers = const [];
     _isLoading = true;
     _error = null;
@@ -61,6 +78,7 @@ class OfferProvider extends ChangeNotifier {
   void reset() {
     _sub?.cancel();
     _repository.reset();
+    _watchingAssessmentId = null;
     _offers = const [];
     _accepted = null;
     _isLoading = false;
