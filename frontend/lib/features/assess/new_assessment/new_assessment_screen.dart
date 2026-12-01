@@ -8,21 +8,45 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../../data/providers/assessment_provider.dart';
+import '../../../data/providers/profile_provider.dart';
 import '../../../data/providers/questionnaire_provider.dart';
 import '../../../data/seed/seed_data.dart';
 import 'leave_assessment_sheet.dart';
 
 class NewAssessmentScreen extends StatefulWidget {
-  const NewAssessmentScreen({super.key});
+  const NewAssessmentScreen({
+    super.key,
+    this.initialType,
+  });
+
+  final DeviceType? initialType;
 
   @override
   State<NewAssessmentScreen> createState() => _NewAssessmentScreenState();
 }
 
 class _NewAssessmentScreenState extends State<NewAssessmentScreen> {
-  DeviceType _selectedType = DeviceType.phone;
-  String _pickupArea = SeedData.pickupAreas.first; // 'Mirpur North'
+  late DeviceType _selectedType;
+  late String _pickupArea;
   bool _isStarting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedType = widget.initialType ?? DeviceType.phone;
+    _pickupArea = SeedData.pickupAreas.first;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      try {
+        final area = context.read<ProfileProvider>().pickupArea;
+        if (area != _pickupArea) {
+          setState(() => _pickupArea = area);
+        }
+      } catch (_) {
+        // ProfileProvider may not be provided in isolated tests.
+      }
+    });
+  }
 
   bool get _isPhone => _selectedType == DeviceType.phone;
 

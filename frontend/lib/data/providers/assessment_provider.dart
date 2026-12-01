@@ -272,6 +272,24 @@ class AssessmentProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  ImpactStats get impact => _repository.impactStats();
+
+  Future<void> delete(String id) async {
+    _error = null;
+    try {
+      await _repository.delete(id);
+      if (_active?.id == id) {
+        _active = null;
+      }
+      _assessments = await _repository.list();
+    } on Failure catch (e) {
+      _error = e;
+    } catch (e) {
+      _error = Failure.unknown(e.toString());
+    }
+    notifyListeners();
+  }
+
   void reset() {
     _processingSub?.cancel();
     _repository.reset();

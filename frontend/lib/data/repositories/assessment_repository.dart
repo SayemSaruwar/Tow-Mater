@@ -3,6 +3,18 @@ import '../../core/models/models.dart';
 import '../../core/utils/money.dart';
 import '../seed/seed_data.dart';
 
+class ImpactStats {
+  const ImpactStats({
+    required this.assessmentsCount,
+    required this.recoveredBdt,
+    required this.divertedKg,
+  });
+
+  final int assessmentsCount;
+  final int recoveredBdt;
+  final double divertedKg;
+}
+
 abstract class AssessmentRepository {
   Future<List<Assessment>> list();
   Future<Assessment?> getById(String id);
@@ -26,6 +38,8 @@ abstract class AssessmentRepository {
   Future<Assessment> publish(String id);
   Future<Assessment> closeWithoutHandover(String id);
   Future<Assessment> markRecovered(String id, {required Offer offer});
+  Future<void> delete(String id);
+  ImpactStats impactStats();
   void reset();
 }
 
@@ -304,6 +318,31 @@ class MockAssessmentRepository implements AssessmentRepository {
     );
     _items[index] = updated;
     return updated;
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    _indexOf(id);
+    _items.removeWhere((a) => a.id == id);
+  }
+
+  @override
+  ImpactStats impactStats() {
+    final recovered = _items
+        .where(
+          (a) =>
+              a.status == AssessmentStatus.completed && a.recoveredBdt != null,
+        )
+        .toList(growable: false);
+    final totalBdt = recovered.fold<int>(
+      0,
+      (sum, a) => sum + (a.recoveredBdt ?? 0),
+    );
+    return ImpactStats(
+      assessmentsCount: recovered.length,
+      recoveredBdt: totalBdt,
+      divertedKg: double.parse((recovered.length * 0.4).toStringAsFixed(1)),
+    );
   }
 
   int _indexOf(String id) {

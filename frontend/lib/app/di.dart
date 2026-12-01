@@ -28,6 +28,9 @@ List<SingleChildWidget> buildAppProviders() {
     Provider<QuestionnaireRepository>(
       create: (_) => MockQuestionnaireRepository(),
     ),
+    Provider<ProfileRepository>(
+      create: (_) => MockProfileRepository(),
+    ),
     ChangeNotifierProvider<AssessmentProvider>(
       create: (context) =>
           AssessmentProvider(context.read<AssessmentRepository>())..load(),
@@ -49,6 +52,10 @@ List<SingleChildWidget> buildAppProviders() {
     ChangeNotifierProvider<QuestionnaireProvider>(
       create: (context) =>
           QuestionnaireProvider(context.read<QuestionnaireRepository>()),
+    ),
+    ChangeNotifierProvider<ProfileProvider>(
+      create: (context) =>
+          ProfileProvider(context.read<ProfileRepository>()),
     ),
   ];
 }

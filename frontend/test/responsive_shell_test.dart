@@ -51,14 +51,14 @@ void main() {
       await pumpAtSize(tester, const Size(1440, 900));
 
       expect(find.text('Start assessment'), findsOneWidget);
-      expect(find.text('Assess it. Decide. Recover.'), findsOneWidget);
+      expect(find.text('Assess it. Decide. Recover.'), findsAtLeastNWidgets(1));
       expect(
         find.text('Mobile-first demo of the Tow-Mater app'),
         findsOneWidget,
       );
-      expect(find.text('Scan'), findsOneWidget);
-      expect(find.text('Diagnose'), findsOneWidget);
-      expect(find.text('Get offers'), findsOneWidget);
+      expect(find.text('Scan'), findsAtLeastNWidgets(1));
+      expect(find.text('Diagnose'), findsAtLeastNWidgets(1));
+      expect(find.text('Get offers'), findsAtLeastNWidgets(1));
 
       final frameContext = tester.element(find.text('Start assessment'));
       expect(

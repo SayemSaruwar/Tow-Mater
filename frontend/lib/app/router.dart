@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:provider/provider.dart';
 
+import '../core/models/device_type.dart';
 import '../core/models/question.dart';
 import '../core/theme/app_palette.dart';
 import '../data/providers/assessment_provider.dart';
@@ -14,6 +15,7 @@ import '../features/assess/questionnaire/questionnaire_screen.dart';
 import '../features/assess/report/report_screen.dart';
 import '../features/assess/scan/scan_screen.dart';
 import '../features/assess/verdict/verdict_screen.dart';
+import '../features/assessments/assessment_detail_screen.dart';
 import '../features/assessments/assessments_screen.dart';
 import '../features/dev/components_gallery_screen.dart';
 import '../features/exchange/offers/offers_screen.dart';
@@ -21,7 +23,9 @@ import '../features/exchange/order/confirm_order_screen.dart';
 import '../features/exchange/order/order_tracking_screen.dart';
 import '../features/exchange/order/receipt_screen.dart';
 import '../features/home/home_screen.dart';
+import '../features/home/notifications_screen.dart';
 import '../features/marketplace/marketplace_screen.dart';
+import '../features/profile/handlers_screen.dart';
 import '../features/profile/profile_screen.dart';
 
 const Set<String> _guardedAssessFlowSteps = {
@@ -94,7 +98,33 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/assess/new',
-      builder: (context, state) => const NewAssessmentScreen(),
+      builder: (context, state) {
+        final typeParam = state.uri.queryParameters['type'];
+        DeviceType? initialType;
+        if (typeParam != null) {
+          for (final t in DeviceType.values) {
+            if (t.name == typeParam) {
+              initialType = t;
+              break;
+            }
+          }
+        }
+        return NewAssessmentScreen(initialType: initialType);
+      },
+    ),
+    GoRoute(
+      path: '/notifications',
+      builder: (context, state) => const NotificationsScreen(),
+    ),
+    GoRoute(
+      path: '/assessments/:id',
+      builder: (context, state) => AssessmentDetailScreen(
+        assessmentId: state.pathParameters['id']!,
+      ),
+    ),
+    GoRoute(
+      path: '/profile/handlers',
+      builder: (context, state) => const HandlersScreen(),
     ),
     GoRoute(
       path: '/assess/:id/questions/a',
