@@ -2,7 +2,7 @@
 
 **Assess it. Decide. Recover.**
 
-Tow-Mater is a device-recovery app for Bangladesh. Users answer questions about a broken phone, scan it, receive an evidence-based verdict (Repair then sell, Sell as-is, or Scrap), publish the assessment to verified handlers, accept an offer, and track handover.
+Tow-Mater is a device-recovery app for Bangladesh. Users answer questions about a broken device, scan it, receive an evidence-based verdict (Repair then sell, Sell as-is, or Scrap), publish the assessment to verified handlers, accept an offer, and track handover.
 
 > **Note:** This is a Round 1 frontend mockup for the Aethermind 2026 hackathon. All data is simulated in-memory; no backend, database, networking, or AI/ML inference is used.
 
