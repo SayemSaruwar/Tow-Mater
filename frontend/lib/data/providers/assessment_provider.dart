@@ -256,6 +256,41 @@ class AssessmentProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<bool> reopenAssessment(String id) async {
+    _error = null;
+    try {
+      final updated = await _repository.reopen(id);
+      if (_active?.id == id) {
+        _active = updated;
+      }
+      _assessments = await _repository.list();
+      notifyListeners();
+      return true;
+    } on Failure catch (e) {
+      _error = e;
+    } catch (e) {
+      _error = Failure.unknown(e.toString());
+    }
+    notifyListeners();
+    return false;
+  }
+
+  Future<bool> prepareRefreshValuation(String id) async {
+    _error = null;
+    try {
+      _active = await _repository.prepareRefreshValuation(id);
+      _assessments = await _repository.list();
+      notifyListeners();
+      return true;
+    } on Failure catch (e) {
+      _error = e;
+    } catch (e) {
+      _error = Failure.unknown(e.toString());
+    }
+    notifyListeners();
+    return false;
+  }
+
   Future<void> markRecovered(String id, Offer offer) async {
     _error = null;
     try {

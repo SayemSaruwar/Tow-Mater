@@ -16,6 +16,7 @@ class AppBottomSheet {
 
     return showModalBottomSheet<T>(
       context: context,
+      useSafeArea: true,
       isScrollControlled: isScrollControlled,
       backgroundColor: palette.card,
       showDragHandle: true,

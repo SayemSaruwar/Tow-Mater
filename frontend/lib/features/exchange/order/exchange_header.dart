@@ -3,6 +3,7 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/top_inset.dart';
 
 /// Plain header for post-assessment exchange screens (no "Step x of 7" indicator).
 class ExchangeHeader extends StatelessWidget {
@@ -22,8 +23,7 @@ class ExchangeHeader extends StatelessWidget {
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
 
-    return SafeArea(
-      bottom: false,
+    return TopSafe(
       child: DecoratedBox(
         decoration: BoxDecoration(
           border: Border(bottom: BorderSide(color: palette.line, width: 0.5)),

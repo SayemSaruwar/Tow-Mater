@@ -302,6 +302,41 @@ class SeedData {
       distanceKm: 3.2,
       expectedBdt: 18500,
       type: DeviceType.laptop,
+      assessmentId: 'TM-1044-A',
+      assessmentVersion: 1,
+      findings: [
+        Finding(
+          id: 'f_44_model',
+          label: 'Model',
+          title: 'Lenovo ThinkPad T480',
+          status: FindingStatus.ok,
+          source: EvidenceSource.aiIdentified,
+          confidence: 0.94,
+        ),
+        Finding(
+          id: 'f_44_display',
+          label: 'Display',
+          title: 'Clean 14-inch matte panel',
+          status: FindingStatus.ok,
+          source: EvidenceSource.observed,
+          confidence: 0.92,
+        ),
+        Finding(
+          id: 'f_44_body',
+          label: 'Body',
+          title: 'Light desk wear on palm rest',
+          status: FindingStatus.ok,
+          source: EvidenceSource.observed,
+          confidence: 0.85,
+        ),
+        Finding(
+          id: 'f_44_battery',
+          label: 'Battery',
+          title: 'Holds charge for ~4 hours',
+          status: FindingStatus.reported,
+          source: EvidenceSource.youReported,
+        ),
+      ],
     ),
     MarketplaceCase(
       id: 'TM-1045',
@@ -311,6 +346,41 @@ class SeedData {
       distanceKm: 8.4,
       expectedBdt: 7100,
       type: DeviceType.phone,
+      assessmentId: 'TM-1045-A',
+      assessmentVersion: 1,
+      findings: [
+        Finding(
+          id: 'f_45_model',
+          label: 'Model',
+          title: 'Xiaomi Redmi Note 10',
+          status: FindingStatus.ok,
+          source: EvidenceSource.aiIdentified,
+          confidence: 0.90,
+        ),
+        Finding(
+          id: 'f_45_display',
+          label: 'Display',
+          title: 'Hairline crack near top edge',
+          status: FindingStatus.warn,
+          source: EvidenceSource.observed,
+          confidence: 0.89,
+        ),
+        Finding(
+          id: 'f_45_usb',
+          label: 'USB port',
+          title: 'Photo inconclusive',
+          status: FindingStatus.unknown,
+          source: EvidenceSource.uncertain,
+          confidence: 0.74,
+        ),
+        Finding(
+          id: 'f_45_battery',
+          label: 'Battery',
+          title: 'Drains faster than normal',
+          status: FindingStatus.reported,
+          source: EvidenceSource.youReported,
+        ),
+      ],
     ),
     MarketplaceCase(
       id: 'TM-1046',
@@ -320,6 +390,33 @@ class SeedData {
       distanceKm: 2.7,
       expectedBdt: 11200,
       type: DeviceType.laptop,
+      assessmentId: 'TM-1046-A',
+      assessmentVersion: 1,
+      findings: [
+        Finding(
+          id: 'f_46_model',
+          label: 'Model',
+          title: 'Dell Inspiron 15',
+          status: FindingStatus.ok,
+          source: EvidenceSource.aiIdentified,
+          confidence: 0.88,
+        ),
+        Finding(
+          id: 'f_46_hinge',
+          label: 'Hinge',
+          title: 'Slight play on left hinge',
+          status: FindingStatus.warn,
+          source: EvidenceSource.observed,
+          confidence: 0.81,
+        ),
+        Finding(
+          id: 'f_46_keyboard',
+          label: 'Keyboard',
+          title: 'All keys respond',
+          status: FindingStatus.reported,
+          source: EvidenceSource.youReported,
+        ),
+      ],
     ),
     MarketplaceCase(
       id: 'TM-1047',
@@ -329,6 +426,33 @@ class SeedData {
       distanceKm: 6.0,
       expectedBdt: 420,
       type: DeviceType.appliance,
+      assessmentId: 'TM-1047-A',
+      assessmentVersion: 1,
+      findings: [
+        Finding(
+          id: 'f_47_motor',
+          label: 'Motor housing',
+          title: 'Surface rust on casing',
+          status: FindingStatus.warn,
+          source: EvidenceSource.observed,
+          confidence: 0.86,
+        ),
+        Finding(
+          id: 'f_47_blades',
+          label: 'Blades',
+          title: 'One blade bent',
+          status: FindingStatus.bad,
+          source: EvidenceSource.observed,
+          confidence: 0.91,
+        ),
+        Finding(
+          id: 'f_47_power',
+          label: 'Power',
+          title: 'Does not spin up',
+          status: FindingStatus.reported,
+          source: EvidenceSource.youReported,
+        ),
+      ],
     ),
     MarketplaceCase(
       id: 'TM-1048',
@@ -338,8 +462,61 @@ class SeedData {
       distanceKm: 9.1,
       expectedBdt: 650,
       type: DeviceType.appliance,
+      assessmentId: 'TM-1048-A',
+      assessmentVersion: 1,
+      findings: [
+        Finding(
+          id: 'f_48_door',
+          label: 'Door latch',
+          title: 'Latch misaligned',
+          status: FindingStatus.bad,
+          source: EvidenceSource.observed,
+          confidence: 0.84,
+        ),
+        Finding(
+          id: 'f_48_interior',
+          label: 'Interior',
+          title: 'Photo inconclusive',
+          status: FindingStatus.unknown,
+          source: EvidenceSource.uncertain,
+          confidence: 0.72,
+        ),
+        Finding(
+          id: 'f_48_heating',
+          label: 'Heating',
+          title: 'Powers on, does not heat',
+          status: FindingStatus.reported,
+          source: EvidenceSource.youReported,
+        ),
+      ],
     ),
   ];
+
+  static Assessment get expiredClosedAssessment {
+    final now = DateTime.now();
+    return Assessment(
+      id: 'TM-1040',
+      deviceType: DeviceType.phone,
+      deviceName: 'Samsung Galaxy A12',
+      modelNumber: 'SM-A125F',
+      pickupArea: 'Mirpur North',
+      photoCount: 5,
+      answers: const [
+        QuestionAnswer(questionId: 'a_brand', value: 'Samsung'),
+        QuestionAnswer(questionId: 'a_model', value: 'Samsung Galaxy A12'),
+        QuestionAnswer(questionId: 'b_cracks', value: 'Severe'),
+      ],
+      findings: demoFindings,
+      verdict: demoVerdict,
+      status: AssessmentStatus.completed,
+      currentStep: 7,
+      outcomeText: 'Repair, then sell · ৳5,200 – ৳7,300',
+      closedWithoutHandover: true,
+      assessedAt: now.subtract(const Duration(days: 10)),
+      validUntil: now.subtract(const Duration(days: 3)),
+      version: 1,
+    );
+  }
 
   static const List<QuestionDef> phoneQuestions = [
     // Part A: Device details

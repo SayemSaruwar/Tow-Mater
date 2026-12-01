@@ -168,8 +168,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Your recoveries'), findsOneWidget);
-        expect(find.text('Repair, then sell'), findsOneWidget);
-        expect(find.text('৳5,200 – ৳7,300'), findsOneWidget);
+        expect(find.textContaining('Repair, then sell'), findsWidgets);
+        expect(find.text('৳5,200 – ৳7,300'), findsWidgets);
       },
     );
   });

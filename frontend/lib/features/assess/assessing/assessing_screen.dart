@@ -14,9 +14,11 @@ class AssessingScreen extends StatefulWidget {
   const AssessingScreen({
     super.key,
     required this.assessmentId,
+    this.isRefresh = false,
   });
 
   final String assessmentId;
+  final bool isRefresh;
 
   @override
   State<AssessingScreen> createState() => _AssessingScreenState();
@@ -45,7 +47,11 @@ class _AssessingScreenState extends State<AssessingScreen> {
 
     if (provider.error == null) {
       _hasNavigated = true;
-      context.go('/assess/${widget.assessmentId}/diagnosis');
+      context.go(
+        widget.isRefresh
+            ? '/assess/${widget.assessmentId}/verdict'
+            : '/assess/${widget.assessmentId}/diagnosis',
+      );
     }
   }
 

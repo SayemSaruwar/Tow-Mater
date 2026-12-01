@@ -1,3 +1,4 @@
+import '../../core/config/app_config.dart';
 import '../../core/failure.dart';
 import '../../core/models/models.dart';
 import '../../core/utils/money.dart';
@@ -37,6 +38,8 @@ abstract class AssessmentRepository {
   Future<Assessment> completeReport(String id);
   Future<Assessment> publish(String id);
   Future<Assessment> closeWithoutHandover(String id);
+  Future<Assessment> reopen(String id);
+  Future<Assessment> prepareRefreshValuation(String id);
   Future<Assessment> markRecovered(String id, {required Offer offer});
   Future<void> delete(String id);
   ImpactStats impactStats();
@@ -60,8 +63,13 @@ class MockAssessmentRepository implements AssessmentRepository {
 
   @override
   void reset() {
+    final now = DateTime.now();
     _items = [
-      SeedData.demoAssessment,
+      SeedData.demoAssessment.copyWith(
+        assessedAt: now.subtract(const Duration(hours: 2)),
+        validUntil: now.add(AppConfig.assessmentValidity),
+      ),
+      SeedData.expiredClosedAssessment,
       ...SeedData.pastAssessments,
     ];
   }
@@ -220,11 +228,14 @@ class MockAssessmentRepository implements AssessmentRepository {
       yield i + 1;
     }
 
+    final now = DateTime.now();
     _items[index] = _items[index].copyWith(
       findings: SeedData.demoFindings,
       verdict: SeedData.demoVerdict,
       status: AssessmentStatus.reviewRequired,
       currentStep: 5,
+      assessedAt: now,
+      validUntil: now.add(AppConfig.assessmentValidity),
     );
   }
 
@@ -295,6 +306,40 @@ class MockAssessmentRepository implements AssessmentRepository {
       currentStep: 7,
       outcomeText: current.outcomeText ??
           '${chosen.routeType.label} · ${formatTakaRange(chosen.minBdt, chosen.maxBdt)}',
+    );
+    _items[index] = updated;
+    return updated;
+  }
+
+  @override
+  Future<Assessment> reopen(String id) async {
+    final index = _indexOf(id);
+    final current = _items[index];
+    if (current.isExpired) {
+      throw const Failure.validation(
+        'Valuation expired. Refresh to continue.',
+      );
+    }
+    final updated = current.copyWith(
+      published: true,
+      closedWithoutHandover: false,
+      status: AssessmentStatus.reviewRequired,
+      currentStep: 7,
+    );
+    _items[index] = updated;
+    return updated;
+  }
+
+  @override
+  Future<Assessment> prepareRefreshValuation(String id) async {
+    final index = _indexOf(id);
+    final current = _items[index];
+    final updated = current.copyWith(
+      closedWithoutHandover: false,
+      published: false,
+      status: AssessmentStatus.processing,
+      currentStep: 4,
+      version: current.version + 1,
     );
     _items[index] = updated;
     return updated;

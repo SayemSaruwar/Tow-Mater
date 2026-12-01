@@ -24,6 +24,7 @@ import '../features/exchange/order/order_tracking_screen.dart';
 import '../features/exchange/order/receipt_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/home/notifications_screen.dart';
+import '../features/marketplace/marketplace_detail_screen.dart';
 import '../features/marketplace/marketplace_screen.dart';
 import '../features/profile/handlers_screen.dart';
 import '../features/profile/profile_screen.dart';
@@ -127,6 +128,12 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const HandlersScreen(),
     ),
     GoRoute(
+      path: '/marketplace/:id',
+      builder: (context, state) => MarketplaceDetailScreen(
+        caseId: state.pathParameters['id']!,
+      ),
+    ),
+    GoRoute(
       path: '/assess/:id/questions/a',
       builder: (context, state) => QuestionnaireScreen(
         assessmentId: state.pathParameters['id']!,
@@ -150,6 +157,7 @@ final GoRouter appRouter = GoRouter(
       path: '/assess/:id/assessing',
       builder: (context, state) => AssessingScreen(
         assessmentId: state.pathParameters['id']!,
+        isRefresh: state.uri.queryParameters['refresh'] == '1',
       ),
     ),
     GoRoute(

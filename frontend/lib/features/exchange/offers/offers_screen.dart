@@ -111,6 +111,9 @@ class _OffersScreenState extends State<OffersScreen> {
   Widget build(BuildContext context) {
     final offerProvider = context.watch<OfferProvider>();
     final handlerProvider = context.watch<HandlerProvider>();
+    final assessment =
+        context.watch<AssessmentProvider>().byId(widget.assessmentId);
+    final isExpired = assessment?.isExpired ?? false;
 
     final sorted = offerProvider.sortedOffers;
     final selectedOffer = _selectedOffer != null &&
@@ -125,6 +128,26 @@ class _OffersScreenState extends State<OffersScreen> {
             title: 'Offers',
             onBack: () => context.go('/assess/${widget.assessmentId}/report'),
           ),
+          if (isExpired)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Space.screenMargin,
+                Space.md,
+                Space.screenMargin,
+                0,
+              ),
+              child: AppCard(
+                color: context.palette.rustTint,
+                padding: const EdgeInsets.all(Space.md),
+                child: Text(
+                  'Valuation expired. Refresh to continue.',
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodyMedium
+                      ?.copyWith(color: context.palette.bad),
+                ),
+              ),
+            ),
           Expanded(
             child: _buildBody(
               context,
@@ -132,11 +155,12 @@ class _OffersScreenState extends State<OffersScreen> {
               handlerProvider: handlerProvider,
               sorted: sorted,
               selectedOffer: selectedOffer,
+              isExpired: isExpired,
             ),
           ),
           BottomActionBar(
             primaryLabel: 'Accept',
-            onPrimary: selectedOffer != null && !_isSubmitting
+            onPrimary: selectedOffer != null && !_isSubmitting && !isExpired
                 ? () => _acceptOffer(selectedOffer)
                 : null,
             isPrimaryLoading: _isSubmitting,
@@ -156,6 +180,7 @@ class _OffersScreenState extends State<OffersScreen> {
     required HandlerProvider handlerProvider,
     required List<Offer> sorted,
     required Offer? selectedOffer,
+    required bool isExpired,
   }) {
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
@@ -257,7 +282,8 @@ class _OffersScreenState extends State<OffersScreen> {
               '${bestHandler.distanceKm} km · '
               '${bestHandler.verified ? 'Verified · ' : ''}'
               '${bestHandler.casesDone} cases done',
-          onPrimary: _isSubmitting ? null : () => _acceptOffer(bestOffer),
+          onPrimary:
+              _isSubmitting || isExpired ? null : () => _acceptOffer(bestOffer),
           onSecondary: () => _openOfferDetails(bestOffer, bestHandler),
           onHandlerTap: () => showHandlerSheet(context, handler: bestHandler),
         ),

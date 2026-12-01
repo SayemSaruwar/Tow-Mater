@@ -4,6 +4,7 @@ import '../seed/seed_data.dart';
 
 abstract class MarketplaceRepository {
   Future<List<MarketplaceCase>> openCases();
+  Future<MarketplaceCase?> getById(String caseId);
   Future<void> submitBid(String caseId, int amountBdt);
   int? submittedBidFor(String caseId);
   void reset();
@@ -15,6 +16,14 @@ class MockMarketplaceRepository implements MarketplaceRepository {
   @override
   Future<List<MarketplaceCase>> openCases() async =>
       List.unmodifiable(SeedData.marketplaceCases);
+
+  @override
+  Future<MarketplaceCase?> getById(String caseId) async {
+    for (final c in SeedData.marketplaceCases) {
+      if (c.id == caseId) return c;
+    }
+    return null;
+  }
 
   @override
   Future<void> submitBid(String caseId, int amountBdt) async {

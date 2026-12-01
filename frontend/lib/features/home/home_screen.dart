@@ -20,11 +20,14 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final PageController _carouselController =
+      PageController(viewportFraction: 0.80);
   String _query = '';
 
   @override
   void dispose() {
     _searchController.dispose();
+    _carouselController.dispose();
     super.dispose();
   }
 
@@ -52,7 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final normalized = _query.trim().toLowerCase();
 
     return Scaffold(
-      body: SafeArea(
+      body: TopSafe(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(Space.screenMargin),
           child: Column(
@@ -201,14 +204,20 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    final recent = provider.assessments.take(3).toList(growable: false);
-    return Column(
-      children: [
-        for (var i = 0; i < recent.length; i++) ...[
-          if (i > 0) const SizedBox(height: Space.md),
-          _buildAssessmentCard(context, recent[i], palette),
-        ],
-      ],
+    final recent = provider.assessments.take(4).toList(growable: false);
+    return SizedBox(
+      height: 156,
+      child: PageView.builder(
+        controller: _carouselController,
+        padEnds: false,
+        itemCount: recent.length,
+        itemBuilder: (context, index) {
+          return Padding(
+            padding: const EdgeInsets.only(right: Space.md),
+            child: _buildAssessmentCard(context, recent[index], palette),
+          );
+        },
+      ),
     );
   }
 

@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 import '../core/theme/app_palette.dart';
 import '../core/theme/app_tokens.dart';
@@ -18,6 +21,7 @@ class ResponsiveShell extends StatelessWidget {
   static const double phoneBreakpoint = 700;
   static const double sidePanelBreakpoint = 1000;
   static const Size phoneFrameSize = Size(390, 844);
+  static const double simulatedStatusBarHeight = 47;
   static const double _phoneCornerRadius = 36;
 
   @override
@@ -31,6 +35,15 @@ class ResponsiveShell extends StatelessWidget {
 
         final palette = context.palette;
         final showSidePanel = width >= sidePanelBreakpoint;
+        final existing = MediaQuery.of(context);
+        final topPadding = math.max(
+          existing.padding.top,
+          simulatedStatusBarHeight,
+        );
+        final topViewPadding = math.max(
+          existing.viewPadding.top,
+          simulatedStatusBarHeight,
+        );
 
         final phoneFrame = Container(
           width: phoneFrameSize.width,
@@ -41,9 +54,27 @@ class ResponsiveShell extends StatelessWidget {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(_phoneCornerRadius),
-            child: MediaQuery(
-              data: MediaQuery.of(context).copyWith(size: phoneFrameSize),
-              child: child,
+            child: Stack(
+              children: [
+                MediaQuery(
+                  data: existing.copyWith(
+                    size: phoneFrameSize,
+                    padding: existing.padding.copyWith(top: topPadding),
+                    viewPadding:
+                        existing.viewPadding.copyWith(top: topViewPadding),
+                  ),
+                  child: child,
+                ),
+                const Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: simulatedStatusBarHeight,
+                  child: IgnorePointer(
+                    child: _SimulatedStatusBar(),
+                  ),
+                ),
+              ],
             ),
           ),
         );
@@ -71,6 +102,49 @@ class ResponsiveShell extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _SimulatedStatusBar extends StatelessWidget {
+  const _SimulatedStatusBar();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.xl + Space.sm),
+      child: Row(
+        children: [
+          Text(
+            '9:41',
+            style: textTheme.labelMedium?.copyWith(
+              color: palette.ink,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const Spacer(),
+          Icon(
+            Symbols.signal_cellular_alt,
+            size: 16,
+            color: palette.ink,
+          ),
+          const SizedBox(width: Space.xs),
+          Icon(
+            Symbols.wifi,
+            size: 16,
+            color: palette.ink,
+          ),
+          const SizedBox(width: Space.xs),
+          Icon(
+            Symbols.battery_full,
+            size: 18,
+            color: palette.ink,
+          ),
+        ],
+      ),
     );
   }
 }

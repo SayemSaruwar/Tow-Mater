@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../core/utils/date_format.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/widgets.dart';
 import '../../data/providers/assessment_provider.dart';
@@ -86,7 +87,7 @@ class _AssessmentsScreenState extends State<AssessmentsScreen> {
     }).toList(growable: false);
 
     return Scaffold(
-      body: SafeArea(
+      body: TopSafe(
         child: Padding(
           padding: const EdgeInsets.all(Space.screenMargin),
           child: Column(
@@ -197,15 +198,21 @@ class _AssessmentsScreenState extends State<AssessmentsScreen> {
           if (assessment.recoveredBdt != null) {
             statusText = assessment.outcomeText ?? 'Completed';
             actionText = formatTaka(assessment.recoveredBdt!);
-          } else if (chosenOption != null) {
-            statusText = chosenOption.routeType.label;
-            actionText = formatTakaRange(
-              chosenOption.minBdt,
-              chosenOption.maxBdt,
-            );
           } else {
-            statusText = assessment.outcomeText ?? 'Saved';
-            actionText = assessment.published ? 'Published' : 'Saved';
+            final baseStatus = chosenOption != null
+                ? chosenOption.routeType.label
+                : (assessment.outcomeText ?? 'Saved');
+            final validitySuffix = assessment.validUntil != null
+                ? (assessment.isExpired
+                    ? ' · Valuation expired'
+                    : ' · Valuation valid until ${formatShortDate(assessment.validUntil!)}')
+                : '';
+            statusText = assessment.closedWithoutHandover
+                ? 'Closed · $baseStatus$validitySuffix'
+                : '$baseStatus$validitySuffix';
+            actionText = chosenOption != null
+                ? formatTakaRange(chosenOption.minBdt, chosenOption.maxBdt)
+                : (assessment.published ? 'Published' : 'Saved');
           }
         } else {
           statusText =
@@ -214,7 +221,9 @@ class _AssessmentsScreenState extends State<AssessmentsScreen> {
         }
 
         final card = RecentAssessmentRow(
-          deviceLabel: assessment.deviceType.label,
+          deviceLabel: assessment.closedWithoutHandover
+              ? '${assessment.deviceType.label} · Closed'
+              : assessment.deviceType.label,
           title: assessment.deviceName,
           statusText: statusText,
           amountOrAction: actionText,

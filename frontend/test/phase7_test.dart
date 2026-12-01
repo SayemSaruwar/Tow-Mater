@@ -142,10 +142,15 @@ void main() {
         await tester.tap(find.text('ThinkPad T480'));
         await tester.pumpAndSettle();
 
+        // Now on read-only listing detail screen (/marketplace/TM-1044).
+        expect(find.text('Evidence report'), findsOneWidget);
         expect(find.text('Expected recovery ৳18,500'), findsOneWidget);
 
-        // Empty submission rejected.
         await tester.tap(find.text('Submit offer'));
+        await tester.pumpAndSettle();
+
+        // Empty submission rejected.
+        await tester.tap(find.text('Submit offer').last);
         await tester.pumpAndSettle();
         expect(
           find.text('Enter a positive whole number in ৳.'),
@@ -154,7 +159,7 @@ void main() {
 
         // Zero submission rejected.
         await tester.enterText(find.byType(TextField).last, '0');
-        await tester.tap(find.text('Submit offer'));
+        await tester.tap(find.text('Submit offer').last);
         await tester.pumpAndSettle();
         expect(
           find.text('Enter a positive whole number in ৳.'),
@@ -163,13 +168,15 @@ void main() {
 
         // Valid 17000 submission accepted.
         await tester.enterText(find.byType(TextField).last, '17000');
-        await tester.tap(find.text('Submit offer'));
+        await tester.tap(find.text('Submit offer').last);
         await tester.pumpAndSettle();
 
         expect(find.text('Offer of ৳17,000 submitted'), findsOneWidget);
         expect(find.text('Submit offer'), findsNothing);
 
         await tester.tap(find.text('Back'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Back'));
         await tester.pumpAndSettle();
         expect(find.text('Offer sent'), findsOneWidget);
       },

@@ -53,6 +53,19 @@ class MarketplaceProvider extends ChangeNotifier {
 
   int? submittedBidFor(String caseId) => _repository.submittedBidFor(caseId);
 
+  MarketplaceCase? byId(String caseId) {
+    for (final c in _cases) {
+      if (c.id == caseId) return c;
+    }
+    return null;
+  }
+
+  Future<MarketplaceCase?> loadById(String caseId) async {
+    final existing = byId(caseId);
+    if (existing != null) return existing;
+    return _repository.getById(caseId);
+  }
+
   void reset() {
     _repository.reset();
     load();

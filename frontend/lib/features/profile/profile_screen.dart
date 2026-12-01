@@ -114,7 +114,7 @@ class ProfileScreen extends StatelessWidget {
     final impact = assessmentProvider.impact;
 
     return Scaffold(
-      body: SafeArea(
+      body: TopSafe(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(Space.screenMargin),
           child: Column(

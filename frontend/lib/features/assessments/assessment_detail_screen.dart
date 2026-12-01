@@ -6,12 +6,16 @@ import 'package:provider/provider.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../core/utils/date_format.dart';
 import '../../core/utils/money.dart';
 import '../../core/widgets/widgets.dart';
 import '../../data/providers/assessment_provider.dart';
+import '../../data/providers/offer_provider.dart';
 
 /// Read-only detail view for a finished assessment (`/assessments/:id`).
 /// Displays Diagnosis, Verdict, and Report summary with no editing or flow buttons.
+/// For closed or saved unrecovered assessments, supports reopening offers (if valid)
+/// or refreshing valuation (if expired).
 class AssessmentDetailScreen extends StatefulWidget {
   const AssessmentDetailScreen({
     super.key,
@@ -26,6 +30,7 @@ class AssessmentDetailScreen extends StatefulWidget {
 
 class _AssessmentDetailScreenState extends State<AssessmentDetailScreen> {
   bool _isLoading = true;
+  bool _isActing = false;
   String? _error;
 
   @override
@@ -51,11 +56,63 @@ class _AssessmentDetailScreenState extends State<AssessmentDetailScreen> {
     });
   }
 
+  Future<void> _reopenForOffers(Assessment assessment) async {
+    if (_isActing) return;
+    setState(() => _isActing = true);
+
+    final assessmentProvider = context.read<AssessmentProvider>();
+    final ok = await assessmentProvider.reopenAssessment(assessment.id);
+    if (!mounted) return;
+    setState(() => _isActing = false);
+
+    if (!ok) {
+      AppToast.error(
+        context,
+        assessmentProvider.error?.message ?? 'Could not reopen assessment.',
+      );
+      return;
+    }
+
+    try {
+      context.read<OfferProvider>().watchOffers(assessment.id, force: true);
+    } catch (_) {
+      // OfferProvider may not be in tree in isolated tests.
+    }
+
+    context.go('/assess/${assessment.id}/offers');
+  }
+
+  Future<void> _refreshValuation(Assessment assessment) async {
+    if (_isActing) return;
+    setState(() => _isActing = true);
+
+    final assessmentProvider = context.read<AssessmentProvider>();
+    final ok = await assessmentProvider.prepareRefreshValuation(assessment.id);
+    if (!mounted) return;
+    setState(() => _isActing = false);
+
+    if (!ok) {
+      AppToast.error(
+        context,
+        assessmentProvider.error?.message ?? 'Could not refresh valuation.',
+      );
+      return;
+    }
+
+    context.go('/assess/${assessment.id}/assessing?refresh=1');
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
-    final assessment = context.watch<AssessmentProvider>().byId(widget.assessmentId);
+    final assessment =
+        context.watch<AssessmentProvider>().byId(widget.assessmentId);
+
+    final showActions = assessment != null &&
+        !_isLoading &&
+        _error == null &&
+        assessment.recoveredBdt == null;
 
     return Scaffold(
       appBar: AppBar(
@@ -73,6 +130,57 @@ class _AssessmentDetailScreenState extends State<AssessmentDetailScreen> {
         title: Text(widget.assessmentId),
       ),
       body: _buildBody(context, assessment, palette, textTheme),
+      bottomNavigationBar: showActions
+          ? _buildBottomActions(context, assessment, palette)
+          : null,
+    );
+  }
+
+  Widget _buildBottomActions(
+    BuildContext context,
+    Assessment assessment,
+    AppPalette palette,
+  ) {
+    final isExpired = assessment.isExpired;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: palette.bg,
+        border: Border(top: BorderSide(color: palette.line, width: 0.5)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Space.screenMargin,
+            vertical: Space.md,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (isExpired)
+                AppButton.primary(
+                  label: 'Refresh valuation',
+                  isLoading: _isActing,
+                  onPressed: () => _refreshValuation(assessment),
+                )
+              else
+                AppButton.primary(
+                  label: 'Request offers again',
+                  isLoading: _isActing,
+                  onPressed: () => _reopenForOffers(assessment),
+                ),
+              const SizedBox(height: Space.sm),
+              AppButton.secondary(
+                label: 'Start new assessment',
+                onPressed:
+                    _isActing ? null : () => context.go('/assess/new'),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -134,7 +242,7 @@ class _AssessmentDetailScreenState extends State<AssessmentDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Tow-Mater report ${assessment.id}-EV',
+                  'Tow-Mater report ${assessment.id}-EV · v${assessment.version}',
                   style: textTheme.labelLarge?.copyWith(color: palette.rust),
                 ),
                 const SizedBox(height: Space.xs),
@@ -144,6 +252,18 @@ class _AssessmentDetailScreenState extends State<AssessmentDetailScreen> {
                   '${assessment.pickupArea} · ${assessment.photoCount} photos',
                   style: textTheme.bodyMedium?.copyWith(color: palette.muted),
                 ),
+                if (assessment.validUntil != null &&
+                    assessment.recoveredBdt == null) ...[
+                  const SizedBox(height: Space.sm),
+                  Text(
+                    assessment.isExpired
+                        ? 'Valuation expired on ${formatShortDate(assessment.validUntil!)}'
+                        : 'Valuation valid until ${formatShortDate(assessment.validUntil!)}',
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: assessment.isExpired ? palette.bad : palette.ok,
+                    ),
+                  ),
+                ],
                 if (assessment.outcomeText != null) ...[
                   const SizedBox(height: Space.sm),
                   Text(assessment.outcomeText!, style: textTheme.titleSmall),
@@ -186,19 +306,24 @@ class _AssessmentDetailScreenState extends State<AssessmentDetailScreen> {
             const SizedBox(height: Space.sm),
             AppCard(
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  _ReadOnlyCount(
-                    label: observedCount,
-                    source: EvidenceSource.observed,
+                  Expanded(
+                    child: _ReadOnlyCount(
+                      label: observedCount,
+                      source: EvidenceSource.observed,
+                    ),
                   ),
-                  _ReadOnlyCount(
-                    label: reportedCount,
-                    source: EvidenceSource.youReported,
+                  Expanded(
+                    child: _ReadOnlyCount(
+                      label: reportedCount,
+                      source: EvidenceSource.youReported,
+                    ),
                   ),
-                  _ReadOnlyCount(
-                    label: uncertainCount,
-                    source: EvidenceSource.uncertain,
+                  Expanded(
+                    child: _ReadOnlyCount(
+                      label: uncertainCount,
+                      source: EvidenceSource.uncertain,
+                    ),
                   ),
                 ],
               ),

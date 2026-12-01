@@ -48,6 +48,8 @@ class Assessment {
     this.closedWithoutHandover = false,
     this.hasVisibleDamage = true,
     this.labelMatchChoice,
+    this.assessedAt,
+    this.validUntil,
     this.version = 1,
   });
 
@@ -68,9 +70,14 @@ class Assessment {
   final bool closedWithoutHandover;
   final bool hasVisibleDamage;
   final String? labelMatchChoice;
+  final DateTime? assessedAt;
+  final DateTime? validUntil;
   final int version;
 
   bool get isClosedOrRecovered => closedWithoutHandover || recoveredBdt != null;
+
+  bool get isExpired =>
+      validUntil != null && DateTime.now().isAfter(validUntil!);
 
   Assessment copyWith({
     String? id,
@@ -90,6 +97,8 @@ class Assessment {
     bool? closedWithoutHandover,
     bool? hasVisibleDamage,
     String? labelMatchChoice,
+    DateTime? assessedAt,
+    DateTime? validUntil,
     int? version,
   }) {
     return Assessment(
@@ -111,6 +120,8 @@ class Assessment {
           closedWithoutHandover ?? this.closedWithoutHandover,
       hasVisibleDamage: hasVisibleDamage ?? this.hasVisibleDamage,
       labelMatchChoice: labelMatchChoice ?? this.labelMatchChoice,
+      assessedAt: assessedAt ?? this.assessedAt,
+      validUntil: validUntil ?? this.validUntil,
       version: version ?? this.version,
     );
   }

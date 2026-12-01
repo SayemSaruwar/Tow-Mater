@@ -3,6 +3,7 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import '../theme/app_palette.dart';
 import '../theme/app_tokens.dart';
+import 'top_inset.dart';
 
 class FlowHeader extends StatelessWidget {
   const FlowHeader({
@@ -28,8 +29,7 @@ class FlowHeader extends StatelessWidget {
         ? (currentStep / totalSteps).clamp(0.0, 1.0)
         : 0.0;
 
-    return SafeArea(
-      bottom: false,
+    return TopSafe(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -165,14 +165,19 @@ class _ReportScreenState extends State<ReportScreen> {
               child: _buildBody(context, assessment, palette, textTheme),
             ),
             if (assessment != null && !_isLoading && _loadError == null)
-              _buildBottomActions(context, palette),
+              _buildBottomActions(context, palette, assessment),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildBottomActions(BuildContext context, AppPalette palette) {
+  Widget _buildBottomActions(
+    BuildContext context,
+    AppPalette palette,
+    Assessment assessment,
+  ) {
+    final isExpired = assessment.isExpired;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: palette.bg,
@@ -189,10 +194,21 @@ class _ReportScreenState extends State<ReportScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (isExpired) ...[
+                Text(
+                  'Valuation expired. Refresh to continue.',
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodyMedium
+                      ?.copyWith(color: palette.bad),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: Space.sm),
+              ],
               AppButton.primary(
                 label: 'Publish assessment',
                 isLoading: _isSubmitting,
-                onPressed: _onPublish,
+                onPressed: isExpired ? null : _onPublish,
               ),
               const SizedBox(height: Space.sm),
               AppButton.secondary(
