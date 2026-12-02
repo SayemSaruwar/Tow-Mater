@@ -1,0 +1,13 @@
+# Private / local docs and briefs
+frontend/AGENTS.md
+frontend/docs/
+
+# Secrets and signing
+*.jks
+key.properties
+.env
+
+# Build and deploy artifacts
+build/
+.netlify/
+.DS_Store
