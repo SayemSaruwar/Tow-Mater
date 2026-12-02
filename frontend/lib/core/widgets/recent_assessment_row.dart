@@ -52,9 +52,13 @@ class RecentAssessmentRow extends StatelessWidget {
                 children: [
                   Icon(icon, size: Sizes.icon, color: Colors.white),
                   const SizedBox(width: Space.sm),
-                  Text(
-                    deviceLabel,
-                    style: textTheme.titleSmall?.copyWith(color: Colors.white),
+                  Expanded(
+                    child: Text(
+                      deviceLabel,
+                      style: textTheme.titleSmall?.copyWith(color: Colors.white),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),

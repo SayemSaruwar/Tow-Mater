@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Design-system type scale mapped onto Material's TextTheme slots.
 ///
@@ -13,9 +12,11 @@ import 'package:google_fonts/google_fonts.dart';
 /// labelSmall     Label         11.5 / 600
 /// labelLarge     Chip          14 / 500
 class AppTypography {
+  static const String fontFamily = 'Inter';
+
   static TextTheme textTheme(Color ink) {
-    TextStyle s(double size, FontWeight w, {double? tracking}) =>
-        GoogleFonts.inter(
+    TextStyle s(double size, FontWeight w, {double? tracking}) => TextStyle(
+          fontFamily: fontFamily,
           fontSize: size,
           fontWeight: w,
           color: ink,

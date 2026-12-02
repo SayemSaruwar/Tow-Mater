@@ -106,6 +106,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             _searchController.clear();
                             setState(() => _query = '');
                           },
+                          tooltip: 'Clear search',
                           icon: const Icon(Symbols.close, size: Sizes.icon),
                         )
                       : null,
@@ -206,7 +207,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final recent = provider.assessments.take(4).toList(growable: false);
     return SizedBox(
-      height: 156,
+      height: 204,
       child: PageView.builder(
         controller: _carouselController,
         padEnds: false,

@@ -110,4 +110,4 @@ Buttons (default/pressed/disabled), chips, segmented control, status circle, evi
 5. Diagnosis + model picker sheet + Verdict (incl. alternative selection and scrap parts) + Report + Publish sheet.
 6. Offers (staggered arrival) + offer detail sheets + Confirm order + Order tracking + Receipt.
 7. Home, Assessments, Marketplace (bid sheet), Profile, Handlers list and handler sheet.
-8. Polish: dark mode pass, empty/error states, demo reset, `flutter build web`, deploy to Netlify/Vercel/GitHub Pages.
+8. Polish: dark mode pass, empty/error states, demo reset.

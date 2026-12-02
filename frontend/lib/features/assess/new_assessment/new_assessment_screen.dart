@@ -174,7 +174,7 @@ class _NewAssessmentScreenState extends State<NewAssessmentScreen> {
                       physics: const NeverScrollableScrollPhysics(),
                       crossAxisSpacing: Space.md,
                       mainAxisSpacing: Space.md,
-                      childAspectRatio: 1.05,
+                      childAspectRatio: 0.95,
                       children: DeviceType.values.map((type) {
                         final selected = type == _selectedType;
                         return AppCard(

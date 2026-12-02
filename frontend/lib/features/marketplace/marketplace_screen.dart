@@ -95,6 +95,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                             _searchController.clear();
                             setState(() => _query = '');
                           },
+                          tooltip: 'Clear search',
                           icon: const Icon(Symbols.close, size: Sizes.icon),
                         )
                       : null,

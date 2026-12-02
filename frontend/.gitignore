@@ -46,8 +46,10 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-.AGENTS.md
-.docs/
+AGENTS.md
+docs/
 *.jks
 key.properties
 .env
+.netlify/
+build/

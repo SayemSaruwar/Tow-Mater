@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -93,10 +94,11 @@ final GoRouter appRouter = GoRouter(
     assessmentProvider: context.read<AssessmentProvider>(),
   ),
   routes: [
-    GoRoute(
-      path: '/dev/components',
-      builder: (context, state) => const ComponentsGalleryScreen(),
-    ),
+    if (kDebugMode)
+      GoRoute(
+        path: '/dev/components',
+        builder: (context, state) => const ComponentsGalleryScreen(),
+      ),
     GoRoute(
       path: '/assess/new',
       builder: (context, state) {

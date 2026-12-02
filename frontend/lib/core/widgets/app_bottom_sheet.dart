@@ -45,6 +45,7 @@ class AppBottomSheet {
                     ),
                     IconButton(
                       onPressed: () => Navigator.of(sheetContext).pop(),
+                      tooltip: 'Close',
                       icon: Icon(
                         Symbols.close,
                         size: Sizes.icon,
