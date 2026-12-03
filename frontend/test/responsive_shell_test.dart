@@ -97,7 +97,7 @@ void main() {
     );
 
     testWidgets(
-      'at 1307x693 scales the page down so phone frame holds 370x900 logical size without scrolling',
+      'at 1307x693 scales the page down so phone frame holds 370x880 logical size without scrolling',
       (WidgetTester tester) async {
         await pumpAtSize(tester, const Size(1307, 693));
 
@@ -107,7 +107,7 @@ void main() {
         expect(find.text('Recent assessments'), findsOneWidget);
 
         final frameContext = tester.element(find.text('Start assessment'));
-        expect(MediaQuery.sizeOf(frameContext), const Size(370, 900));
+        expect(MediaQuery.sizeOf(frameContext), const Size(370, 880));
         expect(
           find.ancestor(
             of: find.byType(Row).first,
@@ -138,14 +138,14 @@ void main() {
     );
 
     testWidgets(
-      'at 1920x1080 caps unscaled phone frame height at 900 (370x900)',
+      'at 1920x1080 caps unscaled phone frame height at 880 (370x880)',
       (WidgetTester tester) async {
         await pumpAtSize(tester, const Size(1920, 1080));
 
         expect(find.text('Start assessment'), findsOneWidget);
         expect(find.text('How it works'), findsOneWidget);
         expect(find.text('How the decision works'), findsOneWidget);
-        expectUnscaledFrame(tester, const Size(370, 900), allowFittedBox: true);
+        expectUnscaledFrame(tester, const Size(370, 880), allowFittedBox: true);
       },
     );
   });

@@ -36,7 +36,7 @@ class ResponsiveShell extends StatelessWidget {
   static const Size phoneFrameSize = Size(370, 844);
   static const double _phoneFrameWidth = 370;
   static const double _minPhoneHeight = 560;
-  static const double _maxPhoneHeight = 900;
+  static const double _maxPhoneHeight = 800;
   static const double _desktopVerticalMarginTotal = 24;
   static const double _verticalMarginTotal = 40;
   static const double _compactHeaderHeight = 76;
@@ -121,7 +121,7 @@ class ResponsiveShell extends StatelessWidget {
               _panelWidth * 2 + columnGap * 2 + _phoneFrameWidth;
           final widthScale = math.min(1.0, availableRowWidth / fullRowWidth);
 
-          const targetDesktopPhoneHeight = 900.0;
+          const targetDesktopPhoneHeight = 880.0;
           final heightScale = availableHeight >= 860.0
               ? 1.0
               : availableHeight / targetDesktopPhoneHeight;
